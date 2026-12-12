@@ -1,7 +1,7 @@
 # Registro de supuestos y decisiones
 
 **Análisis:** Sprint 1 — Carga, división temporal y EDA del M5
-**Plan:** [plan_sprint1.md](plan_sprint1.md)
+**Plan:** [plan_sprint1.md](sprint1/plan_sprint1.md)
 **Decisión a la que sirve:** diseño de las variables de los agentes (RF-06 a RF-09), del contexto del coordinador (RF-10) y de la clasificación de series (RF-03)
 
 Estados posibles:

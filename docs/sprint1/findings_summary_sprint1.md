@@ -3,7 +3,7 @@
 **Fecha:** 2026-11-19
 **Analista:** autora del TFG
 **Informe completo:** [eda_report_sprint1.md](eda_report_sprint1.md)
-**Registro de supuestos:** [registro_supuestos.md](registro_supuestos.md) · **Plan:** [plan_sprint1.md](plan_sprint1.md)
+**Registro de supuestos:** [registro_supuestos.md](../registro_supuestos.md) · **Plan:** [plan_sprint1.md](plan_sprint1.md)
 
 Plantilla: `.claude/skills/programmatic-eda/assets/findings_summary.md`, ampliada con las cuatro preguntas del plan. Todas las cifras son de train (d_1–d_1829) y llevan entre paréntesis el fichero del que salen (`output/eda/`, `output/eda/comprobaciones/`, `data/interim/`) o el supuesto del registro. Las comprobaciones de solo lectura del 2026-11-20 están en `output/eda/comprobaciones/` (`modules/eda/comprobaciones_sprint1.py`).
 

@@ -9,8 +9,8 @@
 
 - [x] ~~Prompt de actualización de documentos (registro, checklist, resumen y informe) con los resultados de las comprobaciones de `output/eda/comprobaciones/`.~~ **Resuelto (2026-12-12):** registro, resumen e informe recogen las comprobaciones del 2026-11-20.
 - [x] ~~Refactor para eliminar duplicación y código sin uso, comprobando que todas las salidas salen idénticas (duda 25).~~ **Resuelto (2026-12-12):** todas las salidas salieron idénticas y pasan los 18 tests (trabajo del 2026-11-20).
-- [x] ~~Pasos 7–8 del mensaje de cierre: retrospectiva con `analysis-retrospective` (horas reales, desviaciones respecto al plan y reflexión) y actualización de `plan_sprint1.md` (estados, hitos, quitar «Borrador»).~~ **Resuelto (2026-12-12):** `retrospectiva_sprint1.md` y plan actualizado.
-- [x] ~~**Conclusiones por agente (tarea 10 del plan):** escribir qué implica el EDA para cada agente y para el coordinador.~~ **Resuelto (2026-12-12):** sección «Conclusiones por agente» de `findings_summary_sprint1.md`.
+- [x] ~~Pasos 7–8 del mensaje de cierre: retrospectiva con `analysis-retrospective` (horas reales, desviaciones respecto al plan y reflexión) y actualización de `sprint1/plan_sprint1.md` (estados, hitos, quitar «Borrador»).~~ **Resuelto (2026-12-12):** `sprint1/retrospectiva_sprint1.md` y plan actualizado.
+- [x] ~~**Conclusiones por agente (tarea 10 del plan):** escribir qué implica el EDA para cada agente y para el coordinador.~~ **Resuelto (2026-12-12):** sección «Conclusiones por agente» de `sprint1/findings_summary_sprint1.md`.
 - [x] ~~**Tendencia anual (tarea 9 del plan):** falta el total y por categoría; solo está por departamento. Completarla o descartarla por escrito.~~ **Resuelto (2026-12-12):** `p4_nivel_por_anio_categoria.csv` (registro, E6).
 - [x] ~~Confirmar el siguiente paso del EDA (punto 43 del checklist).~~ **Resuelto (2026-12-12):** el siguiente paso es el Sprint 2.
 - [ ] Revisar «Files changed» antes de fusionar: sin `data/`, `output/`, CSV ni parquet, y con `docs/notas.md` solo si el cambio es intencionado.
@@ -63,7 +63,7 @@
 |---|---|---|
 | 1 | Productos estacionales y clasificación por intermitencia | Respondida. Indicio débil: solo el 3,85 % de las series concentra más del 50 % de las ventas en tres meses. Sprint 2 |
 | 2 | ADI y CV² continuos frente a clases | Respondida |
-| 3 | Dónde están P1–P4 | Respondida (`plan_sprint1.md`, tareas 6 a 9) |
+| 3 | Dónde están P1–P4 | Respondida (`sprint1/plan_sprint1.md`, tareas 6 a 9) |
 | 4 | Fin de semana: evento o estacionalidad | Respondida; decisión de diseño pendiente |
 | 5 | SNAP y precios | Comprobada: el SNAP no se confunde con los descuentos |
 | 6 | Media móvil en estacionalidad | Respondida; decisión pendiente (E4) |

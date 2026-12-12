@@ -4,7 +4,7 @@
 **Sprint:** 1 — Carga, división temporal y EDA
 **Fecha de creación:** 2026-11-18
 **Plazo:** 16 h de trabajo
-**Brief:** [requisitos.md](requisitos.md) (RF-01, RF-02, RF-03, RNF-06, RNF-07, RNF-12) y [notas.md](notas.md)
+**Brief:** [requisitos.md](../requisitos.md) (RF-01, RF-02, RF-03, RNF-06, RNF-07, RNF-12) y [notas.md](../notas.md)
 **Estado:** Completado (2026-12-12)
 
 ---
@@ -49,7 +49,7 @@ Secuencia: el paso 1 bloquea todo lo demás. Los pasos 3 y 4 son independientes 
 | 1 | Ventas de ancho a largo por tienda (10 bloques) | Lectura en ancho por bloques de 3.049 series; solo la muestra se guarda en formato largo (T2, D4) |
 | 3-5 | Perfilado con los scripts de `programmatic-eda` | Scripts propios en `modules/eda/`; los de la skill se ejecutaron después, solo sobre calendar y precios de train (T3, T11) |
 | 6 | Contar los días desde el primer precio | Además, sin los tienda-días cerrados (C2) |
-| 8 | Correlación tienda a tienda | Muestra de 3.059 series y estudio de eventos de precio; todas las series quedan para el Sprint 2 (duda 23 de [pendientes.md](pendientes.md)) |
+| 8 | Correlación tienda a tienda | Muestra de 3.059 series y estudio de eventos de precio; todas las series quedan para el Sprint 2 (duda 23 de [pendientes.md](../pendientes.md)) |
 | 9 | Tendencia anual agregada y por categoría | Por departamento el 2026-11-19; total y categorías el 2026-12-12, en volumen y con el índice por serie (`p4_nivel_por_anio_categoria.csv`) |
 | 10 | Conclusiones por agente | Escritas el 2026-12-12 en [findings_summary_sprint1.md](findings_summary_sprint1.md) |
 

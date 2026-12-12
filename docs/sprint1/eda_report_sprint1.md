@@ -150,7 +150,7 @@ No hay pares con |r| ≥ 0,8. Entre `wm_yr_wk` y `sell_price`, r = 0,0196 (`sell
 | Comprobación | Resultado | Notas |
 |---|---|---|
 | Ninguna serie vende antes de su primer precio | PASS | 0 unidades en días excluidos (`metadatos_eda.json`; D2) |
-| No hay huecos de precio intermedios | PASS | notas.md; supuesto de `precio_eventos.py` |
+| No hay huecos de precio intermedios | PASS | `../notas.md`; supuesto de `precio_eventos.py` |
 | La unión con las ventas no crea filas ni días posteriores al corte | PASS | N7 |
 
 ---

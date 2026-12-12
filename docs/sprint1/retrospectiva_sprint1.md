@@ -4,7 +4,7 @@
 **Sprint:** 1 — Carga, división temporal y EDA
 **Fecha:** 2026-12-12
 **Formato:** retrospectiva individual
-**Plan de referencia:** [plan_sprint1.md](plan_sprint1.md) · **Decisiones:** [registro_supuestos.md](registro_supuestos.md) · **Resultados:** [findings_summary_sprint1.md](findings_summary_sprint1.md)
+**Plan de referencia:** [plan_sprint1.md](plan_sprint1.md) · **Decisiones:** [registro_supuestos.md](../registro_supuestos.md) · **Resultados:** [findings_summary_sprint1.md](findings_summary_sprint1.md)
 
 > **Sobre las horas:** son aproximadas y se estimaron a posteriori, el 2026-12-12. No se registraron durante el sprint, así que las desviaciones son orientativas.
 
@@ -93,6 +93,6 @@ Responsable: la autora.
 | Hacer commit del trabajo posterior al 19-11 | Al revisar estos documentos | `git status` limpio |
 | Anotar las horas al terminar cada sesión | Desde la primera sesión del Sprint 2 | Columna de horas reales rellena en el plan |
 | Actualizar el estado de las tareas al acabar cada sesión y contrastarlo antes de cerrar | Desde la primera sesión del Sprint 2 | Ninguna tarea hecha sigue en «Pendiente» |
-| Clasificar cada duda nueva: bloquea el sprint o va a `pendientes.md` | Durante el Sprint 2 | Las ampliaciones aparecen en el plan con sus horas |
+| Clasificar cada duda nueva: bloquea el sprint o va a `../pendientes.md` | Durante el Sprint 2 | Las ampliaciones aparecen en el plan con sus horas |
 
 **Próxima revisión:** al cerrar el Sprint 2, para comprobar si estas acciones se cumplieron.
