@@ -8,6 +8,7 @@ Solo train (d_1..d_fin_train), con aserción de fuga. Salidas en output/eda/comp
   c3  Días de tienda cerrada, caídas parciales y departamentos a cero (checklist 34)
   c4  Sensibilidad del lift de outliers al umbral k
   c5a..c5e  Comprobaciones opcionales (ver cada función)
+  c6  Tendencia anual con las 30.490 series (registro, E6)
 
 Uso (desde la raíz del repositorio):
     python -m modules.eda.comprobaciones_sprint1 c1 c2 c3 c4
@@ -19,7 +20,8 @@ import numpy as np
 import pandas as pd
 
 from modules.config import cargar_config
-from modules.datos.carga import dias_tienda_cerrada, ventas_por_dia
+from modules.datos.carga import dias_tienda_cerrada, leer_ventas_ancho, ventas_por_dia
+from modules.datos.clasificacion import leer_clasificacion, mascara_dias_validos
 from modules.datos.division import division_desde_interim
 from modules.eda.outliers_series import UMBRAL_DESCUENTO, contextos, marcar_outliers, unir_precio
 from modules.eda.precio_eventos import N_BOOT, POST, PRE, eventos_precio, ratios
@@ -396,6 +398,82 @@ def c5(cfg, partes="abcde"):
               f"series sin ventas en esos años excluidas: {int((total == 0).sum())}")
         print(dist.round(2).to_string())
     informar_memoria("c5")
+
+
+# ------------------------------------------------------------------ c6
+
+def c6(cfg):
+    """Tendencia anual (E6) con las 30.490 series y las mismas medidas que p4_nivel_por_anio_categoria.csv.
+
+    Control: la misma pasada, solo con las series de la muestra, debe reproducir ese fichero.
+    indice_con_cierres es el índice sin excluir los tienda-días cerrados, como en P2 y el resto de P4.
+    """
+    rutas, division, salida = _contexto(cfg)
+    T, interim, filas = division.dia_fin_train, cfg["rutas"]["interim"], cfg["carga"]["filas_por_bloque"]
+    cal = pd.read_parquet(interim / "calendar_train.parquet", columns=["dia_num", "year"]).sort_values("dia_num")
+    _sin_fuga(cal, division)
+    anio = cal["year"].to_numpy()
+    dias = cal.groupby("year").size()
+    completos = dias.index[dias >= 365]
+    inicio_panel = int(cal.loc[cal["year"] == completos[0], "dia_num"].min())
+    primer_dia = leer_clasificacion(interim, division, ["id", "primer_dia"]).set_index("id")["primer_dia"]
+    muestra = pd.read_parquet(interim / "ventas_muestra_largo.parquet", columns=["id"])["id"].astype(str).unique()
+    cerrado = dias_tienda_cerrada(rutas["ventas"], T, filas)
+
+    partes = []
+    for bloque in leer_ventas_ancho(rutas["ventas"], T, filas):
+        ids = bloque["id"].astype(str)
+        ventas = bloque[[f"d_{i}" for i in range(1, T + 1)]].to_numpy(np.float64)
+        primer = ids.map(primer_dia).to_numpy()
+        primer = np.where(primer < 1, T + 1, primer)   # sin precio en train
+        abierto = ~np.vstack([cerrado[str(t)] for t in bloque["store_id"]])
+        validos = mascara_dias_validos(primer, abierto)
+        en_venta = mascara_dias_validos(primer, np.ones_like(abierto))
+        with np.errstate(divide="ignore", invalid="ignore"):
+            media = ventas.sum(axis=1) / en_venta.sum(axis=1)
+        for a in dias.index:
+            j = anio == a
+            unidades = ventas[:, j].sum(axis=1)
+            partes.append(pd.DataFrame({
+                "id": ids.to_numpy(), "cat_id": bloque["cat_id"].astype(str).to_numpy(), "year": a, "primer": primer,
+                "con_indice": media > 0, "unidades": unidades, "validos": validos[:, j].sum(axis=1),
+                "en_venta": en_venta[:, j].sum(axis=1),
+                "suma_indice": np.divide(unidades, media, out=np.zeros(len(ids)), where=media > 0)}))
+    series = pd.concat(partes, ignore_index=True)
+
+    def resumir(base: pd.DataFrame) -> pd.DataFrame:
+        tablas = []
+        for panel, d in (("todas", base), ("fijo", base[base["primer"] <= inicio_panel])):
+            for grupo in ["TOTAL"] + CATS:
+                x = d if grupo == "TOTAL" else d[d["cat_id"] == grupo]
+                g, gi = x.groupby("year"), x[x["con_indice"]].groupby("year")
+                tablas.append(pd.DataFrame({
+                    "panel": panel, "grupo": grupo, "ventas_medias": g["unidades"].sum() / g["validos"].sum(),
+                    "series_activas": x[x["validos"] > 0].groupby("year").size(), "dias": dias,
+                    "unidades_diarias": g["unidades"].sum() / dias,
+                    "indice": gi["suma_indice"].sum() / gi["validos"].sum(),
+                    "indice_con_cierres": gi["suma_indice"].sum() / gi["en_venta"].sum()}).reset_index())
+        return pd.concat(tablas, ignore_index=True).assign(anio_completo=lambda d: d["year"].isin(completos))
+
+    claves = ["panel", "grupo", "year"]
+    vigente = pd.read_csv(cfg["rutas"]["eda"] / "p4_nivel_por_anio_categoria.csv").set_index(claves)
+    control = resumir(series[series["id"].isin(muestra)]).set_index(claves).loc[vigente.index]
+    dif = {c: float((control[c] - vigente[c]).abs().max())
+           for c in ("ventas_medias", "series_activas", "dias", "unidades_diarias", "indice")}
+    print(f"[c6] control con la muestra, diferencia máxima: {dif}")
+    if max(dif.values()) > 1e-3:
+        raise AssertionError("La muestra no reproduce p4_nivel_por_anio_categoria.csv")
+
+    res = resumir(series)
+    res.round(4).to_csv(salida / "tendencia_anual_30490.csv", index=False)
+    print(f"[c6] efecto máximo de los días cerrados en el índice anual: 30.490 series "
+          f"{(res['indice'] - res['indice_con_cierres']).abs().max():.4f}; muestra "
+          f"{(control['indice'] - control['indice_con_cierres']).abs().max():.4f}")
+    x = res[res["anio_completo"]].set_index(claves)[["unidades_diarias", "indice", "series_activas"]].unstack()
+    for medida in ("unidades_diarias", "indice", "series_activas"):
+        cambio = 100 * (x[medida][completos[-1]] / x[medida][completos[0]] - 1)
+        print(f"[c6] {medida}, cambio {completos[0]}-{completos[-1]} (%):\n" + cambio.round(1).unstack(0).to_string())
+    informar_memoria("c6")
 
 
 # ------------------------------------------------------------------ main

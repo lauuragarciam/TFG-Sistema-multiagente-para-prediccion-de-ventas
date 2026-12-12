@@ -10,11 +10,11 @@
 - [x] ~~Prompt de actualización de documentos (registro, checklist, resumen y informe) con los resultados de las comprobaciones de `output/eda/comprobaciones/`.~~ **Resuelto (2026-12-12):** registro, resumen e informe recogen las comprobaciones del 2026-11-20.
 - [x] ~~Refactor para eliminar duplicación y código sin uso, comprobando que todas las salidas salen idénticas (duda 25).~~ **Resuelto (2026-12-12):** todas las salidas salieron idénticas y pasan los 18 tests (trabajo del 2026-11-20).
 - [x] ~~Pasos 7–8 del mensaje de cierre: retrospectiva con `analysis-retrospective` (horas reales, desviaciones respecto al plan y reflexión) y actualización de `plan_sprint1.md` (estados, hitos, quitar «Borrador»).~~ **Resuelto (2026-12-12):** `retrospectiva_sprint1.md` y plan actualizado.
-- [ ] **Conclusiones por agente (tarea 10 del plan):** escribir qué implica el EDA para cada agente y para el coordinador.
-- [ ] **Tendencia anual (tarea 9 del plan):** falta el total y por categoría; solo está por departamento. Completarla o descartarla por escrito.
-- [ ] Confirmar el siguiente paso del EDA (punto 43 del checklist).
+- [x] ~~**Conclusiones por agente (tarea 10 del plan):** escribir qué implica el EDA para cada agente y para el coordinador.~~ **Resuelto (2026-12-12):** sección «Conclusiones por agente» de `findings_summary_sprint1.md`.
+- [x] ~~**Tendencia anual (tarea 9 del plan):** falta el total y por categoría; solo está por departamento. Completarla o descartarla por escrito.~~ **Resuelto (2026-12-12):** `p4_nivel_por_anio_categoria.csv` (registro, E6).
+- [x] ~~Confirmar el siguiente paso del EDA (punto 43 del checklist).~~ **Resuelto (2026-12-12):** el siguiente paso es el Sprint 2.
 - [ ] Revisar «Files changed» antes de fusionar: sin `data/`, `output/`, CSV ni parquet, y con `docs/notas.md` solo si el cambio es intencionado.
-- [ ] Decidir si se quita la coautoría de Claude del commit (`git commit --amend` y `git push --force-with-lease`).
+- [x] ~~Decidir si se quita la coautoría de Claude del commit (`git commit --amend` y `git push --force-with-lease`).~~ **Resuelto (2026-12-12):** sin coautoría; ningún commit la lleva.
 - [ ] Fusionar `sprint1-eda` en `main`; después `git switch main` y `git pull`.
 - [ ] Ver si el texto propuesto para `notas.md` sigue haciendo falta: «Ninguna serie vende antes de su primer precio y no hay huecos de precio intermedios. Con solo train (d_1–d_1829): 8 series sin precio, 2 a la venta sin ninguna venta y 5 con una sola venta (registro, N3).»
 
@@ -38,6 +38,7 @@
 - [ ] RF-01 / CU-02: comando de EDA automático (hoy cubierto solo en parte).
 - [ ] Baseline LightGBM con RMSE en validación y el test intacto.
 - [ ] P3 con todo el conjunto por bloques de tienda (duda 23).
+- [ ] **Sensibilidad del precio (opcional, N11):** comparar en validación el agente de precios con el precio de la semana actual frente al de la semana anterior.
 - [ ] Estacionalidad y clasificación (duda 1): ADI en la ventana activa o indicador de concentración estacional, con un punto de comparación aleatorio (reordenar los días) para separar estacionalidad de ruido.
 - [ ] Media móvil centrada 2×12 (E4) a nivel de departamento.
 - [ ] Ventas muy asimétricas (asimetría 13,44 global; 60,6 % de las series con |asimetría| > 2): valorar la pérdida y la métrica del modelo.
@@ -77,7 +78,7 @@
 | 15 | Media móvil con muchos ceros | Respondida |
 | 16 | Fin de semana con descuentos | Comprobada: sin interacción relevante |
 | 17 | Las «tres de más» del checklist | Respondida: son 43 puntos y el título dice 40 |
-| 18 | Qué falta del checklist | Respondida: quedan cerrados 6, 9, 14, 15, 24 y 34; falta el 43 |
+| 18 | Qué falta del checklist | Respondida: quedan cerrados 6, 9, 14, 15, 24 y 34; ~~falta el 43~~ el 43 se cerró el 2026-12-12 |
 | 19 | Días de tienda cerrada | Comprobada: lista de 24 + 26 de Navidad |
 | 20 | Qué cambia con D7 | Respondida: solo marca; umbral pendiente |
 | 21 | Navidad como día cerrado | Comprobada; decisión en C4 |

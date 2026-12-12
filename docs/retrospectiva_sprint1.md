@@ -14,9 +14,9 @@
 
 **Entregado:** carga con memoria controlada, división temporal sin fuga con tests y EDA que responde a las cuatro preguntas del plan (intermitencia, eventos y SNAP, precio, estacionalidad).
 
-**Sin completar:**
+**Completado al final, el 2026-12-12:**
+- Tendencia anual agregada y por categoría (tarea 9); hasta entonces solo estaba por departamento.
 - Conclusiones por agente (tarea 10).
-- Tendencia anual agregada y por categoría (tarea 9); solo está por departamento.
 
 **Fechas:** plan del 2026-11-18, trabajo previsto hecho el 18 y el 19-11, y ampliaciones el 20-11 y el 12-12. Entre el 20-11 y el 12-12 no se trabajó, por exámenes. La pausa no estaba prevista, pero el sprint tampoco tenía fecha de cierre.
 
@@ -36,7 +36,7 @@
 | **Total** | **16 h** (con 2 h de margen) | **15 h** | **−1 h** |
 
 - **El total cuadra por compensación, no por precisión.** La carga costó menos de un tercio de lo previsto, y eso cubrió el EDA y las ampliaciones.
-- **El ahorro en lo previsto es menor de lo que parece:** las tareas 9 y 10 están incompletas.
+- **El ahorro en lo previsto es menor de lo que parece:** las tareas 9 y 10 se completaron el 2026-12-12, después de estimar estas horas, y ese tiempo no está incluido.
 - **Las ampliaciones fueron 3 h, el 20 % del total.**
 
 ---
@@ -88,8 +88,8 @@ Responsable: la autora.
 
 | Acción | Cuándo | Cómo se sabe que está hecha |
 |---|---|---|
-| Escribir las conclusiones por agente | Antes de planificar el Sprint 2 | Sección en `findings_summary_sprint1.md` con los cuatro agentes y el coordinador |
-| Completar la tendencia anual (total y categorías) o descartarla por escrito | Antes de planificar el Sprint 2 | Salida nueva, o nota en el plan |
+| ~~Escribir las conclusiones por agente~~ **Cumplida (2026-12-12)** | Antes de planificar el Sprint 2 | Sección en `findings_summary_sprint1.md` con los cuatro agentes y el coordinador |
+| ~~Completar la tendencia anual (total y categorías) o descartarla por escrito~~ **Cumplida (2026-12-12)** | Antes de planificar el Sprint 2 | Salida nueva, o nota en el plan: `p4_nivel_por_anio_categoria.csv` |
 | Hacer commit del trabajo posterior al 19-11 | Al revisar estos documentos | `git status` limpio |
 | Anotar las horas al terminar cada sesión | Desde la primera sesión del Sprint 2 | Columna de horas reales rellena en el plan |
 | Actualizar el estado de las tareas al acabar cada sesión y contrastarlo antes de cerrar | Desde la primera sesión del Sprint 2 | Ninguna tarea hecha sigue en «Pendiente» |

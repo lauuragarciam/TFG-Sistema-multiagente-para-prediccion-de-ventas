@@ -28,6 +28,8 @@ from matplotlib.colors import LinearSegmentedColormap, TwoSlopeNorm
 from matplotlib.ticker import FuncFormatter
 
 from modules.config import cargar_config
+from modules.datos.carga import dias_tienda_cerrada
+from modules.datos.clasificacion import tienda_abierta_largo
 from modules.datos.division import Division, division_desde_interim
 from modules.memoria import informar_memoria
 
@@ -419,6 +421,57 @@ def p4(largo: pd.DataFrame, dir_eda):
     return salidas, anual
 
 
+def tendencia_anual(largo: pd.DataFrame, cfg: dict, division: Division, dir_eda) -> pd.DataFrame:
+    """Nivel de ventas por año, total y por categoría, en volumen y con el índice por serie.
+
+    unidades_diarias: unidades del grupo en el año / días del año (volumen de la muestra).
+    ventas_medias, indice: medias por serie y día, sin los tienda-días cerrados (C2).
+    panel: "todas" las series, o solo las que ya estaban a la venta el primer día del primer año
+    completo ("fijo"), para separar la evolución de las series de la entrada de productos nuevos.
+    """
+    rutas, _ = division_desde_interim(cfg)
+    cerrado = dias_tienda_cerrada(rutas["ventas"], division.dia_fin_train, cfg["carga"]["filas_por_bloque"])
+    datos = largo.loc[tienda_abierta_largo(largo["store_id"], largo["dia_num"], cerrado),
+                      ["id", "cat_id", "year", "dia_num", "ventas", "indice"]]
+    calendario = largo.drop_duplicates("dia_num").groupby("year")["dia_num"].agg(["size", "min"])
+    completos = calendario.index[calendario["size"] >= 365]
+    # La tabla larga empieza en el primer precio de cada serie
+    alta = largo.groupby("id", observed=True)["dia_num"].min()
+    antiguas = alta.index[alta <= calendario.loc[completos[0], "min"]]
+
+    partes = []
+    for panel, d in (("todas", datos), ("fijo", datos[datos["id"].isin(antiguas)])):
+        for grupo in ["TOTAL"] + CATS:
+            g = (d if grupo == "TOTAL" else d[d["cat_id"] == grupo]).groupby("year")
+            partes.append(pd.DataFrame({
+                "panel": panel, "grupo": grupo, "ventas_medias": g["ventas"].mean(), "series_activas": g["id"].nunique(),
+                "dias": calendario["size"], "unidades_diarias": g["ventas"].sum() / calendario["size"],
+                "indice": g["indice"].mean()}).reset_index())
+    tabla = pd.concat(partes, ignore_index=True)
+    tabla["anio_completo"] = tabla["year"].isin(completos)
+    tabla.round(4).to_csv(dir_eda / "p4_nivel_por_anio_categoria.csv", index=False)
+
+    fig, ejes = plt.subplots(2, 2, figsize=(10, 7), sharex=True, sharey=True)
+    nombres = {"todas": "todas las series", "fijo": f"solo series a la venta desde {completos[0]}"}
+    for fila, panel in zip(ejes, nombres):
+        for ax, (valor, medida) in zip(fila, (("unidades_diarias", "Volumen"), ("indice", "Índice por serie"))):
+            for grupo in CATS + ["TOTAL"]:
+                s = tabla[(tabla["panel"] == panel) & (tabla["grupo"] == grupo) & tabla["anio_completo"]].set_index("year")[valor]
+                s = s / s.iloc[0]
+                ax.plot(s.index, s, color=COLOR_CAT.get(grupo, TINTA), linewidth=2.6 if grupo == "TOTAL" else 1.6,
+                        marker="o", markersize=5, label=grupo)
+            ax.annotate(coma(s.iloc[-1]), (s.index[-1], s.iloc[-1]), xytext=(8, 0), textcoords="offset points",
+                        va="center", fontsize=9, color=TINTA)
+            ax.axhline(1, color=TINTA, linewidth=0.9, linestyle="--")
+            ax.set_xticks(completos)
+            estilo(ax, f"{medida}: {nombres[panel]}", ylabel=f"{completos[0]} = 1" if ax is fila[0] else "")
+    fig.suptitle(f"Nivel de ventas por año ({completos[0]}-{completos[-1]}). Etiqueta: valor final del TOTAL",
+                 color=TINTA, fontsize=11, x=0.01, ha="left")
+    ejes[0, 0].legend(frameon=False, fontsize=8, labelcolor=TINTA_SEC, loc="upper left")
+    guardar(fig, dir_eda / "p4_nivel_por_anio_categoria.png")
+    return tabla
+
+
 # ------------------------------------------------------------------ main
 
 def main():
@@ -452,9 +505,12 @@ def main():
     print(resumen.round(3).to_string(index=False))
 
     salidas, _ = p4(largo, dir_eda)
+    tendencia = tendencia_anual(largo, cfg, division, dir_eda)
     informar_memoria("P4")
     for nombre, m in salidas.items():
         print(f"\nP4 {nombre}: rango del índice {coma(m.min().min())} a {coma(m.max().max())}")
+    print("\nP4 nivel por año:")
+    print(tendencia.round(3).to_string(index=False))
     print("Ficheros en", dir_eda)
 
 

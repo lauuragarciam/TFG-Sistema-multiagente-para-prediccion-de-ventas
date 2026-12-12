@@ -5,7 +5,7 @@
 **Fecha de creación:** 2026-11-18
 **Plazo:** 16 h de trabajo
 **Brief:** [requisitos.md](requisitos.md) (RF-01, RF-02, RF-03, RNF-06, RNF-07, RNF-12) y [notas.md](notas.md)
-**Estado:** Ejecutado, con dos tareas parciales (9 y 10) · actualizado el 2026-12-12
+**Estado:** Completado (2026-12-12)
 
 ---
 
@@ -29,8 +29,8 @@ Decisión a la que sirve: qué variables construye cada agente (RF-06 a RF-09), 
 | 6 | **P1 Intermitencia.** ADI y CV² de las 30.490 series en train, contando desde el primer precio; clasificación de Syntetos-Boylan-Croston y proporción por categoría y tienda | 2, 4 | 2,0 | Hecha (2026-11-19) |
 | 7 | **P2 Eventos y SNAP.** Ventas medias en días con y sin evento, por tipo de evento y en los días previos; ventas en días SNAP frente a no SNAP por estado y categoría | 2, 3 | 1,5 | Hecha (2026-11-19); ampliada el 2026-12-12 |
 | 8 | **P3 Precio.** Correlación entre la variación de precio (frente al precio habitual de la serie) y la variación de ventas, por categoría; se calcula tienda a tienda | 2, 4, 5 | 2,0 | Hecha con la muestra (2026-11-19); sin efecto atribuible |
-| 9 | **P4 Estacionalidad.** Perfil por día de la semana y por mes; tendencia anual de la serie agregada y por categoría | 2, 3 | 1,0 | Parcial: perfiles hechos (2026-11-19, rehechos el 2026-12-12); tendencia anual solo por departamento |
-| 10 | **Cierre.** Registro de supuestos completo, resumen de hallazgos y conclusiones por agente | 3–9 | 0,5 | Parcial: registro y resumen hechos; faltan las conclusiones por agente |
+| 9 | **P4 Estacionalidad.** Perfil por día de la semana y por mes; tendencia anual de la serie agregada y por categoría | 2, 3 | 1,0 | Hecha (2026-12-12) |
+| 10 | **Cierre.** Registro de supuestos completo, resumen de hallazgos y conclusiones por agente | 3–9 | 0,5 | Hecha (2026-12-12) |
 
 **Esfuerzo estimado:** 14,0 h
 **Margen (≈14 %):** 2,0 h
@@ -50,8 +50,8 @@ Secuencia: el paso 1 bloquea todo lo demás. Los pasos 3 y 4 son independientes 
 | 3-5 | Perfilado con los scripts de `programmatic-eda` | Scripts propios en `modules/eda/`; los de la skill se ejecutaron después, solo sobre calendar y precios de train (T3, T11) |
 | 6 | Contar los días desde el primer precio | Además, sin los tienda-días cerrados (C2) |
 | 8 | Correlación tienda a tienda | Muestra de 3.059 series y estudio de eventos de precio; todas las series quedan para el Sprint 2 (duda 23 de [pendientes.md](pendientes.md)) |
-| 9 | Tendencia anual agregada y por categoría | Nivel por año solo por departamento (`p4_nivel_por_anio_departamento.csv`) |
-| 10 | Conclusiones por agente | Sin escribir: el resumen está organizado por preguntas |
+| 9 | Tendencia anual agregada y por categoría | Por departamento el 2026-11-19; total y categorías el 2026-12-12, en volumen y con el índice por serie (`p4_nivel_por_anio_categoria.csv`) |
+| 10 | Conclusiones por agente | Escritas el 2026-12-12 en [findings_summary_sprint1.md](findings_summary_sprint1.md) |
 
 ### Ampliaciones posteriores al plan
 
@@ -103,8 +103,8 @@ Se perfila cada fichero por separado con los scripts de `programmatic-eda`, sin 
 |---|---|---|
 | Datos en Parquet y división definida | 3,5 | Cumplido (2026-11-18) |
 | EDA de los tres ficheros | 7,0 | Cumplido (2026-11-19) |
-| Cuatro preguntas respondidas | 13,5 | Cumplido (2026-11-19), salvo la tendencia anual por categoría; P2 y P4 ampliadas el 2026-12-12 |
-| Registro de supuestos y resumen cerrados | 14,0 (+2 de margen) | Parcial: cerrados el 2026-11-19 y actualizados el 2026-11-20 y el 2026-12-12; faltan las conclusiones por agente |
+| Cuatro preguntas respondidas | 13,5 | Cumplido (2026-12-12): P2 y P4 ampliadas y tendencia anual completada ese día; el resto, el 2026-11-19 |
+| Registro de supuestos y resumen cerrados | 14,0 (+2 de margen) | Cumplido (2026-12-12), con las conclusiones por agente; primera versión, el 2026-11-19 |
 
 ---
 

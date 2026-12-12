@@ -229,6 +229,8 @@ La skill no se ejecutó (T11). La relación entre precio y ventas se trata en P3
 | Semanal, total | sábado 1,207 y domingo 1,195; mínimo, miércoles 0,877 | `p4_semanal_categoria.csv` |
 | Mensual ajustado por año, total | de 0,942 (diciembre) a 1,057 (febrero) | `p4_anual_ajustado_categoria.csv` |
 | Mensual ajustado por año, departamento | de 0,782 (HOBBIES_2, julio) a 1,281 (HOBBIES_2, octubre) | `p4_anual_ajustado_departamento.csv` |
+| Tendencia anual, total, de 2012 a 2015 | volumen +16,7 %; índice por serie −8,4 %; series a la venta, de 2.204 a 3.058 | `p4_nivel_por_anio_categoria.csv` (E6) |
+| Igual, solo con las 1.671 series a la venta desde el inicio de 2012 | volumen −18,4 %; índice por serie −10,6 % | ídem, panel `fijo` |
 | National sin Navidad frente a los días sin evento del mismo año, 2012-2015 | 0,971; 0,982; 0,943; 0,935 | `p2_eventos_por_anio.csv` |
 
 ### 8. Lógica de negocio
@@ -293,6 +295,8 @@ Fuente: `references/eda_checklist.md`. Tiene 43 puntos, aunque su título dice 4
 | 40 | FAIL resueltos o aceptados | C | Nulos de eventos aceptados (D1) |
 | 41 | WARN anotados en el resumen | N/A | `null_profiler` no dio ningún WARN |
 | 42 | Informe EDA completo | C | Este documento |
-| 43 | Siguiente paso confirmado | S | Propuesto en `findings_summary_sprint1.md`; falta tu confirmación |
+| 43 | Siguiente paso confirmado | C | Sprint 2, confirmado el 2026-12-12 (`findings_summary_sprint1.md`) |
 
-**Estado del EDA:** listo para continuar. Solo queda abierto el punto 43, la confirmación del siguiente paso. Las anomalías encontradas en el punto 34 quedan anotadas en el registro (C4, D8) y no bloquean.
+
+
+**Estado del EDA:** listo para continuar con el Sprint 2. No queda ningún punto del checklist sin cubrir. Las anomalías encontradas en el punto 34 quedan anotadas en el registro (C4, D8) y no bloquean.

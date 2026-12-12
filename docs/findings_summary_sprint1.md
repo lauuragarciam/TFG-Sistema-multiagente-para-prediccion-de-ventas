@@ -93,6 +93,102 @@ Perfiles con el índice normalizado por serie, igual que P2 (E5): describen la s
 - **Anual**, índice mensual normalizado por año con 2012-2015 (`p4_anual_ajustado_departamento.csv`; E4):
   - Es moderada: entre 0,894 (HOUSEHOLD_2, enero) y 1,129 (FOODS_2, enero). En el total, entre 0,942 (diciembre) y 1,057 (febrero) (`p4_anual_ajustado_categoria.csv`).
   - La excepción es HOBBIES_2: octubre 1,281, diciembre 1,146 y julio 0,782. Su pico depende de la ponderación: por volumen estaba en febrero (1,320).
+- **Tendencia anual**, cambio de 2012 a 2015 (`p4_nivel_por_anio_categoria.csv` y `.png`; E6). El volumen total crece, pero la serie típica vende menos:
+
+  | Grupo | Volumen | Índice por serie | Series a la venta | Volumen, solo series desde 2012 |
+  |---|---|---|---|---|
+  | **Total** | **+16,7 %** | **−8,4 %** | 2.204 → 3.058 (+38,7 %) | **−18,4 %** |
+  | FOODS | +6,0 % | −12,0 % | +41,2 % | −22,5 % |
+  | HOBBIES | +55,4 % | −0,1 % | +39,0 % | +7,5 % |
+  | HOUSEHOLD | +37,9 % | −8,0 % | +35,4 % | −13,2 % |
+
+  - **La diferencia se explica por la entrada de productos.** Sin las series que entran después, el volumen total también baja. HOBBIES es la excepción: sus series antiguas venden un 7,5 % más en volumen, aunque su índice baja un 2,3 %.
+  - **No es una caída continua:** el índice total toca fondo en 2014 (0,907) y se recupera en 2015 (0,978).
+
+---
+
+## Conclusiones por agente
+
+Responden a la pregunta principal del [plan](plan_sprint1.md): qué justifica que haya cuatro agentes y cómo orienta el EDA sus variables. La evidencia sale de las secciones P1-P4; las implicaciones son propuestas de diseño para el Sprint 2, sin validar con modelos.
+
+| Agente | ¿Lo respalda el EDA? |
+|---|---|
+| Temporal | Sí: patrón semanal claro y nivel que cambia con los años |
+| Precios | No por ahora: no se ha podido atribuir un efecto al precio |
+| Eventos | Sí, con un matiz: muchos eventos bajan las ventas en lugar de subirlas |
+| Intermitente | Sí, pero no es un caso especial: cubre a la mayoría de las series |
+
+### Agente temporal (RF-06)
+
+- **Evidencia:**
+  - El día de la semana es la señal más clara: sábado 1,207 y domingo 1,195, frente a 0,877-0,885 de martes a jueves (P2).
+  - La estacionalidad anual es moderada: de 0,942 (diciembre) a 1,057 (febrero) en el total. HOBBIES_2 se aparta, con octubre en 1,281 y julio en 0,782 (P4).
+  - La serie típica vende un 8,4 % menos en 2015 que en 2012, con el mínimo en 2014 (0,907), aunque el volumen total sube un 16,7 % por la entrada de productos (E6).
+- **Implicación:**
+  - Incluir el día de la semana y el mes, y dejar que el efecto del mes varíe por departamento.
+  - Apoyarse en el nivel reciente de cada serie (retardos y medias móviles), no en su media histórica, porque el nivel cambia de un año a otro.
+  - No trasladar el crecimiento del total a cada serie.
+- **Abierto:**
+  - Cómo predecir las series nuevas: las series a la venta crecen un 38,7 % de 2012 a 2015, y las que entran tarde no tienen un año completo de historia.
+  - Si conviene la media móvil de 2×12 meses (E4) y si el fin de semana va aquí o en eventos.
+
+### Agente de precios (RF-07)
+
+- **Evidencia:**
+  - El efecto no es atribuible (E1). La semana de una bajada da 1,079, con un IC 95 % de 0,976 a 1,212; la de una subida, 0,871. En los dos casos las ventas ya venían bajando desde la semana −4.
+  - La correlación dentro de cada serie es casi nula (mediana de Spearman −0,009), y el 31,06 % de las series no cambia nunca de precio.
+  - **A favor:** los días con ventas muy altas (outliers) son entre 1,84 y 2,32 veces más frecuentes en semanas con descuento ≥ 5 % que en el conjunto de días con venta, según se use k = 3 o k = 5. El IC 95 % queda por encima de 1 en todos los casos (T9; `comprobaciones/outliers_contexto_sensibilidad_k.csv`). Es una asociación, no un efecto causal.
+- **Implicación:**
+  - Es el agente con menos respaldo. Hay que medir en validación si mejora la predicción, y no darlo por hecho.
+  - Usar la variación respecto a un precio de referencia calculado solo con el pasado; la mediana de todo train vale para el EDA, pero no para predecir (N4).
+  - Incluir la tendencia reciente de ventas, para no atribuir al precio una caída anterior.
+  - Definir qué predice en las series sin cambios de precio, donde no tiene información propia.
+- **Abierto:**
+  - El precio de M5 es una media semanal, que se supone conocida de antemano (N11). Una promoción de pocos días queda diluida, así que su efecto puede ser mayor de lo que se ve aquí.
+  - La causa de la caída previa, el precio de referencia (N4) y repetir P3 con las 30.490 series.
+
+### Agente de eventos (RF-08)
+
+- **Evidencia:**
+  - Frente a los días sin evento del mismo año (2012-2015), Cultural queda en 0,919-0,943 y National en 0,935-0,982. Los 2 días previos suben a 1,026-1,041.
+  - El tipo National mezcla efectos opuestos: Labor Day 1,247, New Year 0,771 y Thanksgiving 0,567.
+  - SNAP solo tiene efecto en FOODS, y depende del estado: CA ×1,062, TX ×1,129 y WI ×1,174 (E3).
+  - Navidad está cerrada en la práctica en las 10 tiendas (C4).
+- **Implicación:**
+  - Debe predecir tanto subidas como bajadas. RF-08 se ha ajustado en ese sentido (N10).
+  - Incluir los 2 días previos (N5) y el cruce de SNAP con estado y categoría.
+  - Tratar Navidad aparte, como cierre y no como un evento más.
+- **Abierto:**
+  - Tipo de evento o festivo concreto: el tipo pierde información, pero en train hay solo 5 días de cada festivo National.
+  - Qué hacer con Navidad en la tabla de entrenamiento (C4).
+
+### Agente intermitente (RF-09)
+
+- **Evidencia:**
+  - El 91,02 % de las series tiene ADI ≥ 1,32: FOODS 87,31 %, HOUSEHOLD 92,24 % y HOBBIES 98,16 %. La mediana del ADI es 2,760, es decir, una venta cada 2,8 días.
+  - El 59,79 % de los días a la venta no tiene ventas (D4).
+  - No todos los ceros son falta de demanda: 2.762 series tienen una racha final compatible con una salida de venta (D7).
+- **Implicación:**
+  - La demanda intermitente es el caso general, no la excepción. Los otros tres agentes también tienen que funcionar con muchos ceros.
+  - Su aportación tiene que ser distinta, por ejemplo separar la probabilidad de vender de la cantidad vendida.
+  - Excluir los días anteriores al primer precio y probar la marca de D7 como variable.
+- **Abierto:**
+  - La función de pérdida y la métrica: las ventas son muy asimétricas (D4) y, con tantos ceros, predecir siempre 0 puede parecer un buen resultado.
+  - Las 10 series sin ventas en train, el umbral de D7 y si la estacionalidad infla el ADI de algunas series.
+
+### Agente coordinador (RF-10)
+
+- **Evidencia:**
+  - Los efectos dependen del contexto: SNAP solo importa en FOODS y los eventos tienen signos distintos.
+  - La clase de demanda discrimina poco, porque el 72,75 % de las series es intermitente.
+- **Implicación:**
+  - Contexto propuesto: ADI y CV² continuos además de la clase (C1), categoría y estado, SNAP, día de la semana, evento y variación de precio.
+  - Se entrena solo con validación, que son 84 días (N1). El límite no es el número de filas, unos 2,5 millones (30.490 series × 84 días), sino lo que cubren: una sola época del año, del 1 de febrero al 24 de abril de 2016, y 8 días de evento (3 Cultural, 3 Religious, 1 National y 1 Sporting; `data/interim/calendar.parquet`). Todas las series comparten esos días, así que más filas no aportan más eventos.
+  - Por eso los pesos por evento y por época del año serán poco fiables: conviene un modelo sencillo y revisar cuántos días distintos, y no solo cuántas filas, hay detrás de cada peso (RF-24).
+- **Abierto:**
+  - Si el evento entra como tipo o como festivo concreto.
+  - Si ADI, CV² y los días desde la última venta se calculan en el origen de cada predicción o con todo train (C3).
+  - Qué hacer con las caídas sin evento en la evaluación (D8).
 
 ---
 
@@ -122,9 +218,9 @@ Perfiles con el índice normalizado por serie, igual que P2 (E5): describen la s
 - **Responsable:** analista.
 
 ### Problema 4: semana de precios a caballo del corte
-- **Qué:** la semana 11601 va del 30-01 al 05-02-2016 (N7).
-- **Impacto:** puede haber fuga si se usan sus días de validación.
-- **Acción:** el precio se conoce el 31-01 y la unión con las ventas verifica que no hay días > d_1829 (N7; `test_division.py`).
+- **Qué:** la semana 11601 va del 30-01 al 05-02-2016, y su precio es la media de los 7 días, así que incluye cinco de validación (N7).
+- **Impacto:** mínimo en el EDA, porque solo afecta a los dos últimos días de train. En el modelado pasa lo mismo con todas las semanas: el precio de un día incluye días posteriores (RNF-12).
+- **Acción:** se supone que los precios se planifican y se conocen de antemano, como en el concurso M5 (N11). La unión con las ventas verifica que no hay días > d_1829 (N7; `test_division.py`).
 - **Responsable:** analista.
 
 ---
@@ -159,6 +255,6 @@ Perfiles con el índice normalizado por serie, igual que P2 (E5): describen la s
 
 ## Siguiente paso
 
-- [x] Los datos están listos para el análisis. Siguiente paso: Sprint 2, con la tabla procesada de CU-01 y las variables de los agentes.
+- [x] Los datos están listos para el análisis. Siguiente paso, confirmado el 2026-12-12: Sprint 2, con la tabla procesada de CU-01 y las variables de los agentes.
 - [ ] Hace falta corregir datos antes de continuar: no.
 - [ ] Hace falta investigar más: C3 y T8 antes de fijar el esquema de CU-01.
