@@ -30,18 +30,13 @@ import pandas as pd
 from matplotlib.ticker import FuncFormatter
 
 from modules.config import cargar_config
-from modules.datos.carga import comprobar_ficheros, dias_en_ventas, dias_tienda_cerrada
-from modules.datos.clasificacion import tienda_abierta_largo
-from modules.datos.division import Division
+from modules.datos.carga import dias_tienda_cerrada
+from modules.datos.clasificacion import leer_clasificacion, tienda_abierta_largo
+from modules.datos.division import division_desde_interim
+from modules.eda.preguntas_eda import COLOR_CAT, SUPERFICIE, TINTA, TINTA_SEC, coma
 
 CUANTILES = [0.01, 0.05, 0.10, 0.25, 0.50, 0.75, 0.90, 0.95, 0.99]
-
-# Paleta de referencia (skill dataviz, modo claro): una sola serie
-SUPERFICIE, TINTA, TINTA_SEC, SERIE = "#fcfcfb", "#0b0b0b", "#52514e", "#2a78d6"
-
-
-def coma(x: float, decimales: int = 2) -> str:
-    return f"{x:,.{decimales}f}".replace(",", "X").replace(".", ",").replace("X", ".")
+SERIE = COLOR_CAT["FOODS"]   # primer color categórico de la paleta (una sola serie)
 
 
 def cuantiles_adi(clas: pd.DataFrame) -> pd.DataFrame:
@@ -99,15 +94,9 @@ def main():
     umbral = cfg["clasificacion"]["umbral_adi"]
     p_max = 1 / umbral
 
-    rutas = comprobar_ficheros(cfg["rutas"]["raw"])
-    division = Division.desde_config(cfg, pd.read_parquet(dir_interim / "calendar.parquet"),
-                                     dias_en_ventas(rutas["ventas"]))
-    clas = pd.read_parquet(dir_interim / "clasificacion_series_train.parquet",
-                           columns=["id", "cat_id", "n_periodos", "n_demandas", "adi", "tipo_demanda", "aviso",
-                                    "firma_division"])
-    if set(clas["firma_division"].unique()) != {division.firma()}:
-        raise AssertionError("La clasificación se generó con otra división temporal (RNF-12)")
-    clas = clas.drop(columns="firma_division")
+    rutas, division = division_desde_interim(cfg)
+    clas = leer_clasificacion(dir_interim, division,
+                              ["id", "cat_id", "n_periodos", "n_demandas", "adi", "tipo_demanda", "aviso"])
     muestra = pd.read_parquet(dir_interim / "ventas_muestra_largo.parquet", columns=["id", "store_id", "dia_num", "ventas"])
     if muestra["dia_num"].max() > division.dia_fin_train:
         raise AssertionError("Fuga: días posteriores al corte de train")

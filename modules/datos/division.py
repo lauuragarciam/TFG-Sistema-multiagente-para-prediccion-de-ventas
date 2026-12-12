@@ -15,6 +15,7 @@ import numpy as np
 import pandas as pd
 
 from modules.config import ErrorConfiguracion
+from modules.datos.carga import comprobar_ficheros, dias_en_ventas
 
 CONJUNTOS = ("train", "validacion", "test")
 
@@ -80,3 +81,10 @@ class Division:
                 f"validación: d_{self.dia_fin_train + 1}-d_{self.dia_fin_validacion} (hasta {self.fin_validacion}) | "
                 f"test: d_{self.dia_fin_validacion + 1}-d_{self.dia_fin_test} (hasta {self.fin_test}) | "
                 f"última semana de precios en train: {self.semana_fin_train} | firma {self.firma()}")
+
+
+def division_desde_interim(cfg: dict) -> tuple[dict, Division]:
+    """Rutas de data/raw y división temporal, con calendar.parquet de data/interim y la cabecera de ventas."""
+    rutas = comprobar_ficheros(cfg["rutas"]["raw"])
+    cal = pd.read_parquet(cfg["rutas"]["interim"] / "calendar.parquet")
+    return rutas, Division.desde_config(cfg, cal, dias_en_ventas(rutas["ventas"]))

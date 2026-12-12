@@ -1,0 +1,98 @@
+# Retrospectiva — Sprint 1
+
+**Proyecto:** TFG — Sistema multiagente para la predicción de ventas (M5)
+**Sprint:** 1 — Carga, división temporal y EDA
+**Fecha:** 2026-12-12
+**Formato:** retrospectiva individual
+**Plan de referencia:** [plan_sprint1.md](plan_sprint1.md) · **Decisiones:** [registro_supuestos.md](registro_supuestos.md) · **Resultados:** [findings_summary_sprint1.md](findings_summary_sprint1.md)
+
+> **Sobre las horas:** son aproximadas y se estimaron a posteriori, el 2026-12-12. No se registraron durante el sprint, así que las desviaciones son orientativas.
+
+---
+
+## Resumen
+
+**Entregado:** carga con memoria controlada, división temporal sin fuga con tests y EDA que responde a las cuatro preguntas del plan (intermitencia, eventos y SNAP, precio, estacionalidad).
+
+**Sin completar:**
+- Conclusiones por agente (tarea 10).
+- Tendencia anual agregada y por categoría (tarea 9); solo está por departamento.
+
+**Fechas:** plan del 2026-11-18, trabajo previsto hecho el 18 y el 19-11, y ampliaciones el 20-11 y el 12-12. Entre el 20-11 y el 12-12 no se trabajó, por exámenes. La pausa no estaba prevista, pero el sprint tampoco tenía fecha de cierre.
+
+---
+
+## Horas frente al plan
+
+| Bloque | Estimado | Real (aprox.) | Diferencia |
+|---|---|---|---|
+| A. Carga y división (tareas 1-2) | 3,5 h | 1 h | −2,5 h |
+| B. EDA de los tres ficheros (tareas 3-5) | 3,5 h | 4,5 h | +1 h |
+| C. Las cuatro preguntas (tareas 6-9) | 6,5 h | 6 h | −0,5 h |
+| D. Cierre: registro y resumen (tarea 10) | 0,5 h | 0,5 h | 0 |
+| **Trabajo previsto** | **14 h** | **12 h** | **−2 h** |
+| E. Comprobaciones, documentos y refactor (20-11) | — | 2 h | +2 h |
+| F. P2 por año y P4 normalizado (12-12) | — | 1 h | +1 h |
+| **Total** | **16 h** (con 2 h de margen) | **15 h** | **−1 h** |
+
+- **El total cuadra por compensación, no por precisión.** La carga costó menos de un tercio de lo previsto, y eso cubrió el EDA y las ampliaciones.
+- **El ahorro en lo previsto es menor de lo que parece:** las tareas 9 y 10 están incompletas.
+- **Las ampliaciones fueron 3 h, el 20 % del total.**
+
+---
+
+## Qué funcionó
+
+1. **Documentar cada decisión.** Tras tres semanas de pausa bastó media hora para volver a estar al día.
+2. **Aislar el test desde la carga.** El EDA solo lee los días de train, y unos tests comprueban que no se cuele ningún día posterior.
+3. **Copiar y comparar antes de cambiar.** Permitió refactorizar sin alterar ninguna salida y saber qué cambiaba exactamente al modificar P4.
+4. **Fijar la regla antes de mirar el resultado.** En precio llevó a concluir «efecto no atribuible» en lugar de forzar una interpretación.
+
+## Qué no funcionó
+
+| Problema | Causa de fondo | Categoría |
+|---|---|---|
+| Dos tareas incompletas pasaron por cerradas hasta el 12-12 | El plan no se actualizó desde el 18-11: las tareas seguían en «Pendiente» y el cierre se dio por bueno sin contrastarlo con él | Planificación |
+| El sprint creció sin revisar el plazo, aunque el plan lo exigía | Las 25 dudas se atendieron según surgían, sin separar las necesarias de las que podían esperar | Alcance |
+| La nota «National sin efecto consistente» tenía mal la explicación y se corrigió el 12-12 | Se compararon años con un índice que arrastra el nivel general de cada año, sin mirar antes los días sin evento | Técnica |
+| Hubo que regenerar las salidas de cuatro scripts al excluir los días de tienda cerrada (C2) | La definición de «día válido» se cambió cuando ya había resultados que dependían de ella | Calidad de datos |
+| El refactor y las comprobaciones del 20-11 siguen sin commit | No había un criterio de cuándo hacer commit, y llegó la pausa | Técnica |
+
+## Sorpresas
+
+1. **Navidad está cerrada en la práctica en las 10 tiendas los 5 años,** aunque solo 24 de los 50 tienda-días suman 0 ventas (C4).
+2. **Las ventas bajan desde cuatro semanas antes de un cambio de precio,** y las fiestas no lo explican. La causa sigue sin conocerse (E1).
+3. **El tipo National mezcla festivos con efectos opuestos:** Labor Day sube y Thanksgiving baja.
+
+---
+
+## Reflexión de la autora
+
+- **Lo más difícil** fue entender los datos: ver la cantidad de ventas anómalas y pensar por qué salía cada cosa así.
+- **Las 25 dudas** ayudaron a asentar el sprint, pero lo alargaron bastante.
+- **Al retomar el trabajo** costó ubicarse, pero en media hora estaba otra vez al día gracias a los documentos del sprint.
+
+---
+
+## Aprendizajes
+
+| Aprendizaje | Dónde se aplica | Estado |
+|---|---|---|
+| En este proyecto, entender los datos cuesta más que cargarlos: hay que estimar al alza la exploración y a la baja la carga | Plan del Sprint 2 | Abierto |
+| Antes de comparar años, medir el nivel de los días sin evento de cada año | `p2_eventos_por_anio.csv`, columna `ratio_sin_evento` | Aplicado |
+| Cerrar qué días son válidos (alta, cierres, huecos) antes de calcular métricas que dependan de ellos | Diseño de la tabla de CU-01 | Abierto |
+
+## Acciones
+
+Responsable: la autora.
+
+| Acción | Cuándo | Cómo se sabe que está hecha |
+|---|---|---|
+| Escribir las conclusiones por agente | Antes de planificar el Sprint 2 | Sección en `findings_summary_sprint1.md` con los cuatro agentes y el coordinador |
+| Completar la tendencia anual (total y categorías) o descartarla por escrito | Antes de planificar el Sprint 2 | Salida nueva, o nota en el plan |
+| Hacer commit del trabajo posterior al 19-11 | Al revisar estos documentos | `git status` limpio |
+| Anotar las horas al terminar cada sesión | Desde la primera sesión del Sprint 2 | Columna de horas reales rellena en el plan |
+| Actualizar el estado de las tareas al acabar cada sesión y contrastarlo antes de cerrar | Desde la primera sesión del Sprint 2 | Ninguna tarea hecha sigue en «Pendiente» |
+| Clasificar cada duda nueva: bloquea el sprint o va a `pendientes.md` | Durante el Sprint 2 | Las ampliaciones aparecen en el plan con sus horas |
+
+**Próxima revisión:** al cerrar el Sprint 2, para comprobar si estas acciones se cumplieron.

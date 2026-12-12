@@ -3,7 +3,8 @@ Preguntas P2, P3 y P4 del EDA del Sprint 1, con la muestra y solo con d_1..d_fin
 
 P2  Ventas medias por día de la semana, por evento y por día SNAP.
 P3  Efecto de la variación de precio dentro de cada serie (respecto a su precio habitual).
-P4  Estacionalidad semanal y anual agregando por departamento y por tienda.
+P4  Estacionalidad semanal y anual (total, categoría, departamento y tienda) con el índice
+    normalizado por serie (registro, E5).
 
 Entradas (data/interim/): ventas_muestra_largo, calendar_train, sell_prices_train.
 Salidas (output/eda/): p2_*.csv/png, p3_*.csv/png, p4_*.csv/png.
@@ -27,8 +28,7 @@ from matplotlib.colors import LinearSegmentedColormap, TwoSlopeNorm
 from matplotlib.ticker import FuncFormatter
 
 from modules.config import cargar_config
-from modules.datos.carga import comprobar_ficheros, dias_en_ventas
-from modules.datos.division import Division
+from modules.datos.division import Division, division_desde_interim
 from modules.memoria import informar_memoria
 
 DIAS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
@@ -91,7 +91,7 @@ def barras_por_categoria(tabla: pd.DataFrame, x: str, orden: list, etiquetas: li
     guardar(fig, ruta)
 
 
-def heatmap(matriz: pd.DataFrame, columnas: list, titulo: str, ruta, separacion: int | None = None):
+def heatmap(matriz: pd.DataFrame, columnas: list, titulo: str, ruta, separaciones=()):
     valores = matriz.to_numpy(dtype=float)
     extremo = max(abs(np.nanmin(valores) - 1), abs(np.nanmax(valores) - 1))
     norm = TwoSlopeNorm(vcenter=1.0, vmin=1 - extremo, vmax=1 + extremo)
@@ -103,7 +103,7 @@ def heatmap(matriz: pd.DataFrame, columnas: list, titulo: str, ruta, separacion:
         ax.text(j, i, coma(v, 2), ha="center", va="center", fontsize=7, color=TINTA if claro else "white")
     ax.set_xticks(range(len(columnas)), columnas)
     ax.set_yticks(range(len(matriz)), matriz.index)
-    if separacion is not None:
+    for separacion in separaciones:
         ax.axhline(separacion - 0.5, color=SUPERFICIE, linewidth=3)
     ax.tick_params(colors=TINTA_SEC, labelsize=8, length=0)
     for s in ax.spines.values():
@@ -112,7 +112,7 @@ def heatmap(matriz: pd.DataFrame, columnas: list, titulo: str, ruta, separacion:
     barra = fig.colorbar(im, ax=ax, shrink=0.8)
     barra.ax.tick_params(labelsize=7, colors=TINTA_SEC)
     barra.ax.yaxis.set_major_formatter(FuncFormatter(lambda y, _: coma(y, 2)))
-    barra.set_label("índice (1 = media del grupo)", color=TINTA_SEC, fontsize=8)
+    barra.set_label("índice (1 = media)", color=TINTA_SEC, fontsize=8)
     guardar(fig, ruta)
 
 
@@ -140,10 +140,7 @@ def cargar(cfg: dict) -> tuple[pd.DataFrame, pd.DataFrame, Division]:
     """
     ventana = cfg["eda"]["ventana_previa_evento"]
     dir_interim = cfg["rutas"]["interim"]
-    rutas = comprobar_ficheros(cfg["rutas"]["raw"])
-    cal_completo = pd.read_parquet(dir_interim / "calendar.parquet")
-    division = Division.desde_config(cfg, cal_completo, dias_en_ventas(rutas["ventas"]))
-    del cal_completo
+    _, division = division_desde_interim(cfg)
 
     cal = pd.read_parquet(dir_interim / "calendar_train.parquet")
     largo = pd.read_parquet(dir_interim / "ventas_muestra_largo.parquet")
@@ -244,6 +241,56 @@ def p2(largo: pd.DataFrame, dir_eda, ventana: int):
     return dow, tipos, snap
 
 
+def p2_por_anio(largo: pd.DataFrame, dir_eda, ventana: int) -> pd.DataFrame:
+    """indice_dow por tipo de evento y año, sin Navidad (ni el 25-dic ni sus días previos).
+
+    El CSV incluye todos los años; `anio_completo` marca los de 365 días en train, los únicos
+    del gráfico. `ratio_sin_evento` divide entre los días sin evento del mismo año y grupo,
+    porque indice_dow se normaliza con toda la historia y arrastra el nivel de cada año.
+    """
+    previos = f"{ventana} días previos"
+    dias = largo.drop_duplicates("dia_num").set_index("dia_num")[["year", "categoria_evento", "dias_hasta_evento",
+                                                                  "event_name_1"]]
+    # Evento de cada día: el propio o, en los días previos, el que viene después
+    con_evento = dias["categoria_evento"] != "sin evento"
+    dia_evento = dias.index[con_evento] + dias.loc[con_evento, "dias_hasta_evento"]
+    dias["evento"] = pd.Series(dias["event_name_1"].astype(object).reindex(dia_evento).to_numpy(),
+                               index=dias.index[con_evento])
+    dias_anio = dias.groupby("year").size()
+    dias = dias[dias["evento"] != "Christmas"]
+
+    claves = ["categoria_evento", "year"]
+    tabla = agregar(largo[largo["dia_num"].isin(dias.index)], claves)
+    info = dias.groupby(claves).agg(n_dias=("evento", "size"),
+                                    eventos=("evento", lambda s: "; ".join(sorted(s.dropna().unique())))).reset_index()
+    tabla = tabla.merge(info, on=claves, how="left", validate="many_to_one")
+    base = tabla[tabla["categoria_evento"] == "sin evento"].set_index(["grupo", "year"])["indice_dow"]
+    tabla["ratio_sin_evento"] = (tabla["indice_dow"]
+                                 / base.reindex(pd.MultiIndex.from_frame(tabla[["grupo", "year"]])).to_numpy())
+    tabla["anio_completo"] = tabla["year"].map(dias_anio) >= 365
+    tabla.round(4).to_csv(dir_eda / "p2_eventos_por_anio.csv", index=False)
+
+    completa = tabla[tabla["anio_completo"]]
+    anios = sorted(completa["year"].unique())
+    fig, ejes = plt.subplots(2, 3, figsize=(12, 6.5), sharex=True, sharey=True)
+    ancho, pos = 0.8 / len(CATS), np.arange(len(anios))
+    for ax, tipo in zip(ejes.flat, ["Cultural", "National", "Religious", "Sporting", previos, "sin evento"]):
+        for i, cat in enumerate(CATS):
+            sub = completa[(completa["categoria_evento"] == tipo) & (completa["grupo"] == cat)].set_index("year")
+            ax.bar(pos + (i - 1) * ancho, sub["indice_dow"].reindex(anios), width=ancho * 0.92, color=COLOR_CAT[cat],
+                   edgecolor=SUPERFICIE, linewidth=0.8, label=cat)
+        ax.axhline(1, color=TINTA, linewidth=0.9, linestyle="--")
+        ax.set_xticks(pos, anios)
+        estilo(ax, tipo, ylabel="índice medio" if ax in ejes[:, 0] else "")
+    fig.suptitle(f"Ventas en días de evento por año, sin Navidad ({anios[0]}-{anios[-1]})\n"
+                 "índice: ventas / media de la serie en ese día de la semana",
+                 color=TINTA, fontsize=11, x=0.01, ha="left")
+    fig.legend(*ejes.flat[0].get_legend_handles_labels(), frameon=False, fontsize=9, labelcolor=TINTA_SEC, ncols=3,
+               loc="upper right")
+    guardar(fig, dir_eda / "p2_eventos_por_anio.png")
+    return tabla
+
+
 # ------------------------------------------------------------------ P3
 
 def p3(largo: pd.DataFrame, cfg: dict, division: Division, dir_eda, ventana: int):
@@ -325,47 +372,45 @@ def p3(largo: pd.DataFrame, cfg: dict, division: Division, dir_eda, ventana: int
 # ------------------------------------------------------------------ P4
 
 def p4(largo: pd.DataFrame, dir_eda):
-    def indice_por(clave: str, periodo: str) -> pd.DataFrame:
-        media_periodo = largo.groupby([clave, periodo], observed=True)["ventas"].mean().unstack()
-        return media_periodo.div(largo.groupby(clave, observed=True)["ventas"].mean(), axis=0)
+    """Perfiles con el índice normalizado por serie (`indice`): todas las series pesan igual (E5)."""
+    largo["total"] = pd.Categorical.from_codes(np.zeros(len(largo), dtype="int8"), ["TOTAL"])
+    niveles = {"categoria": ["total", "cat_id"], "departamento": ["dept_id"], "tienda": ["store_id"]}
 
-    salidas = {}
-    for periodo, columnas, nombre in (("weekday", DIAS_ES, "semanal"), ("month", MESES_ES, "anual")):
+    def perfiles(nombre: str, columnas: list, titulo: str, calcular) -> pd.DataFrame:
         partes = []
-        for clave in ("dept_id", "store_id"):
-            m = indice_por(clave, periodo)
+        for nivel, claves in niveles.items():
+            m = pd.concat([calcular(c).rename(index=str) for c in claves])
             m.columns = columnas
-            m.index = m.index.astype(str)
-            m.round(4).to_csv(dir_eda / f"p4_{nombre}_{'departamento' if clave == 'dept_id' else 'tienda'}.csv",
-                              index_label=clave)
+            m.round(4).to_csv(dir_eda / f"p4_{nombre}_{nivel}.csv",
+                              index_label="grupo" if nivel == "categoria" else claves[0])
             partes.append(m)
         matriz = pd.concat(partes)
-        salidas[nombre] = matriz
-        titulo = ("Estacionalidad semanal\nventas medias por día de la semana / media del grupo"
-                  if nombre == "semanal" else
-                  "Estacionalidad anual: ventas medias por mes / media del grupo (feb-2011 a ene-2016)")
-        heatmap(matriz, columnas, titulo, dir_eda / f"p4_{nombre}.png", separacion=len(partes[0]))
+        heatmap(matriz, columnas, titulo, dir_eda / f"p4_{nombre}.png",
+                separaciones=np.cumsum([len(m) for m in partes[:-1]]))
+        return matriz
+
+    def media_indice(datos: pd.DataFrame, claves: list) -> pd.Series:
+        return datos.groupby(claves, observed=True)["indice"].mean()
+
+    salidas = {
+        "semanal": perfiles("semanal", DIAS_ES, "Estacionalidad semanal\níndice medio: ventas / media de la serie",
+                            lambda c: media_indice(largo, [c, "weekday"]).unstack()),
+        "anual": perfiles("anual", MESES_ES, "Estacionalidad anual (feb-2011 a ene-2016)\n"
+                          "índice medio: ventas / media de la serie",
+                          lambda c: media_indice(largo, [c, "month"]).unstack())}
 
     # E4: índice mensual normalizado por la media de cada año. Solo años completos de train,
     # para que cada mes pese lo mismo (cada mes aparece una vez por año).
     completos = sorted(y for y, n in largo.groupby("year", observed=True)["dia_num"].nunique().items() if n >= 365)
     anios = largo[largo["year"].isin(completos)]
-    partes = []
-    for clave in ("dept_id", "store_id"):
-        media_mes = anios.groupby([clave, "year", "month"], observed=True)["ventas"].mean()
-        media_anio = anios.groupby([clave, "year"], observed=True)["ventas"].mean()
-        indice = (media_mes / media_anio.reindex(media_mes.index.droplevel("month")).to_numpy())
-        m = indice.groupby([clave, "month"], observed=True).mean().unstack()
-        m.columns = MESES_ES
-        m.index = m.index.astype(str)
-        m.round(4).to_csv(dir_eda / f"p4_anual_ajustado_{'departamento' if clave == 'dept_id' else 'tienda'}.csv",
-                          index_label=clave)
-        partes.append(m)
-    salidas["anual_ajustado"] = pd.concat(partes)
-    heatmap(salidas["anual_ajustado"], MESES_ES,
-            f"Estacionalidad anual normalizada por año ({completos[0]}-{completos[-1]})\n"
-            "ventas medias del mes / media de su año, promediado entre años",
-            dir_eda / "p4_anual_ajustado.png", separacion=len(partes[0]))
+
+    def ajustado(c: str) -> pd.DataFrame:
+        mes, anio = media_indice(anios, [c, "year", "month"]), media_indice(anios, [c, "year"])
+        return (mes / anio.reindex(mes.index.droplevel("month")).to_numpy()).groupby(
+            [c, "month"], observed=True).mean().unstack()
+    salidas["anual_ajustado"] = perfiles(
+        "anual_ajustado", MESES_ES, f"Estacionalidad anual normalizada por año ({completos[0]}-{completos[-1]})\n"
+        "índice medio del mes / índice medio de su año, promediado entre años", ajustado)
 
     # Nivel por año (ventas medias por serie-día y series activas), por departamento
     anual = largo.groupby(["dept_id", "year"], observed=True).agg(
@@ -380,17 +425,21 @@ def main():
     cfg = cargar_config()
     dir_eda = cfg["rutas"]["eda"]
     dir_eda.mkdir(parents=True, exist_ok=True)
-    largo, cal, division = cargar(cfg)
+    largo, _, division = cargar(cfg)
     print(division.resumen())
     informar_memoria("carga e índices")
 
     ventana = cfg["eda"]["ventana_previa_evento"]
     dow, tipos, snap = p2(largo, dir_eda, ventana)
+    por_anio = p2_por_anio(largo, dir_eda, ventana)
     informar_memoria("P2")
     print("\nP2 índice por día de la semana (TOTAL):",
           ", ".join(f"{d} {coma(v)}" for d, v in zip(DIAS_ES, dow[dow["grupo"] == "TOTAL"]["indice"])))
     print("P2 índice dow por tipo de evento (TOTAL):")
     print(tipos[tipos["grupo"] == "TOTAL"][["categoria_evento", "n_filas", "indice_dow"]].round(3).to_string(index=False))
+    print("P2 índice dow por tipo de evento y año, sin Navidad (TOTAL):")
+    print(por_anio[por_anio["grupo"] == "TOTAL"][["categoria_evento", "year", "anio_completo", "n_dias", "indice_dow",
+                                                  "ratio_sin_evento"]].round(3).to_string(index=False))
     print("P2 SNAP, ratio de índices (días 1-15):")
     print(snap[snap["control"] == "días 1-15 del mes"].pivot(index="estado", columns="grupo",
                                                               values="ratio_indice_snap_no_snap").round(3).to_string())
@@ -402,7 +451,7 @@ def main():
           [["tramo_precio", "n_filas", "n_series", "indice_local", "indice_dow"]].round(3).to_string(index=False))
     print(resumen.round(3).to_string(index=False))
 
-    salidas, anual = p4(largo, dir_eda)
+    salidas, _ = p4(largo, dir_eda)
     informar_memoria("P4")
     for nombre, m in salidas.items():
         print(f"\nP4 {nombre}: rango del índice {coma(m.min().min())} a {coma(m.max().max())}")

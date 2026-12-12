@@ -18,9 +18,9 @@ Uso:
 import pandas as pd
 
 from modules.config import cargar_config
-from modules.datos.carga import comprobar_ficheros, dias_en_ventas, dias_tienda_cerrada
-from modules.datos.clasificacion import tienda_abierta_largo
-from modules.datos.division import Division
+from modules.datos.carga import dias_tienda_cerrada
+from modules.datos.clasificacion import leer_clasificacion, tienda_abierta_largo
+from modules.datos.division import division_desde_interim
 from modules.memoria import informar_memoria
 
 
@@ -43,14 +43,10 @@ def main():
     cfg = cargar_config()
     dir_interim, dir_eda = cfg["rutas"]["interim"], cfg["rutas"]["eda"]
 
-    rutas = comprobar_ficheros(cfg["rutas"]["raw"])
-    division = Division.desde_config(cfg, pd.read_parquet(dir_interim / "calendar.parquet"),
-                                     dias_en_ventas(rutas["ventas"]))
+    rutas, division = division_desde_interim(cfg)
     dias_train = division.dia_fin_train
 
-    clas = pd.read_parquet(dir_interim / "clasificacion_series_train.parquet")
-    if set(clas["firma_division"].unique()) != {division.firma()}:
-        raise AssertionError("La clasificación se generó con otra división temporal (RNF-12)")
+    clas = leer_clasificacion(dir_interim, division)
     clas["unidades"] = clas["media_no_nula"].fillna(0) * clas["n_demandas"]
     largo = pd.read_parquet(dir_interim / "ventas_muestra_largo.parquet")
 

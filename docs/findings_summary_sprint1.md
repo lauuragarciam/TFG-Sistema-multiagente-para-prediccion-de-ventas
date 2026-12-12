@@ -5,7 +5,7 @@
 **Informe completo:** [eda_report_sprint1.md](eda_report_sprint1.md)
 **Registro de supuestos:** [registro_supuestos.md](registro_supuestos.md) · **Plan:** [plan_sprint1.md](plan_sprint1.md)
 
-Plantilla: `.claude/skills/programmatic-eda/assets/findings_summary.md`, ampliada con las cuatro preguntas del plan. Todas las cifras son de train (d_1–d_1829) y llevan entre paréntesis el fichero del que salen (`output/eda/`, `data/interim/`) o el supuesto del registro.
+Plantilla: `.claude/skills/programmatic-eda/assets/findings_summary.md`, ampliada con las cuatro preguntas del plan. Todas las cifras son de train (d_1–d_1829) y llevan entre paréntesis el fichero del que salen (`output/eda/`, `output/eda/comprobaciones/`, `data/interim/`) o el supuesto del registro. Las comprobaciones de solo lectura del 2026-11-20 están en `output/eda/comprobaciones/` (`modules/eda/comprobaciones_sprint1.py`).
 
 ---
 
@@ -55,12 +55,24 @@ El problema principal es otro: muchos ceros de venta no son demanda nula, y hay 
   |---|---|
   | 2 días previos al evento | 1,035 |
   | Día de evento National | 0,855 |
-  | National sin Navidad | 0,953 |
+  | National sin Navidad | 0,953 (mezcla festivos con efectos opuestos, ver abajo) |
   | Cultural | 0,933 |
   | Religious | 1,015 |
   | Sporting | 1,010 |
 
   El día del evento, el índice baja a 0,941 (`p2_eventos_dias_previos.csv`). La ventana previa es de 2 días (N5).
+- **Eventos por año, sin Navidad** (`p2_eventos_por_anio.csv` y `.png`, TOTAL; años completos 2012-2015). El índice arrastra el nivel general de cada año: los días sin evento van de 1,069 (2012) a 0,905 (2014). Por eso se compara con los días sin evento del mismo año (`ratio_sin_evento`):
+
+  | Contexto | 2012 | 2013 | 2014 | 2015 |
+  |---|---|---|---|---|
+  | 2 días previos | 1,026 | 1,041 | 1,041 | 1,039 |
+  | Cultural | 0,919 | 0,930 | 0,928 | 0,943 |
+  | National | 0,971 | 0,982 | 0,943 | 0,935 |
+  | Religious | 1,001 | 1,052 | 1,023 | 0,996 |
+  | Sporting | 1,084 | 1,052 | 0,961 | 0,938 |
+
+  - Los días previos (por encima) y Cultural y National (por debajo) mantienen el signo los cuatro años. Religious y Sporting, no; Sporting tiene solo 3 días al año.
+  - National esconde festivos con efectos opuestos: Thanksgiving 0,567, New Year 0,771 y Labor Day 1,247 (`p2_eventos_por_nombre.csv`, `indice_dow`). Conviene modelar el festivo concreto o su signo, no solo el tipo.
 - **SNAP.** Comparando dentro de los días 1-15 del mes y del mismo día de la semana, el efecto solo aparece en FOODS: CA ×1,062, TX ×1,129 y WI ×1,174 (`p2_snap.csv`; E3). En HOBBIES y HOUSEHOLD va de ×0,970 a ×1,046.
 
 ### P3. Precio
@@ -68,17 +80,19 @@ El problema principal es otro: muchos ceros de venta no son demanda nula, y hay 
 - **Efecto no atribuible en el EDA (E1).**
   - **Estudio de eventos** (`p3_eventos_precio.csv`). Se analizaron 1.592 bajadas y 1.864 subidas ≥ 5 %.
     - Semana del cambio: las bajadas dan 1,079, con un IC 95 % de 0,976 a 1,212. Las subidas dan 0,871.
-    - La semana anterior hay una caída común en los dos tipos de cambio (0,876 y 0,819), así que la referencia está contaminada.
+    - La semana anterior hay una caída común en los dos tipos de cambio (0,876 y 0,819): es una tendencia previa descendente desde la semana −4, no explicada por las fiestas. Sin los eventos con el 25-dic, el 1-ene o un cierre en la ventana, la semana −1 sigue en 0,893 y 0,816 (`comprobaciones/p3_eventos_sin_fiestas.csv`). Su causa es desconocida.
   - **Correlación dentro de cada serie:** la mediana de Spearman es −0,009, y el 31,06 % de las series no tiene ningún cambio de precio (`p3_correlacion_resumen.csv`).
   - **Los dos controles se contradicen** (`p3_precio_por_tramo.csv`, TOTAL). En el tramo ≤ −15 %, el índice por día de la semana es 1,230, pero el índice local es 0,962.
 - **Señal indirecta:** los días outlier se concentran en semanas con descuento ≥ 5 %, con un lift de 2,320 (`outliers_contexto.csv`; T9).
 
 ### P4. Estacionalidad
 
-- **Semanal**, índice del sábado por departamento (`p4_semanal_departamento.csv`): entre 1,112 (HOBBIES_2) y 1,264 (HOUSEHOLD_1).
+Perfiles con el índice normalizado por serie, igual que P2 (E5): describen la serie típica, no las unidades totales.
+
+- **Semanal**, índice del sábado por departamento (`p4_semanal_departamento.csv`): entre 1,123 (HOBBIES_2) y 1,270 (HOUSEHOLD_1). En el total, sábado 1,207 y domingo 1,195 (`p4_semanal_categoria.csv`).
 - **Anual**, índice mensual normalizado por año con 2012-2015 (`p4_anual_ajustado_departamento.csv`; E4):
-  - Es moderada: entre 0,874 (FOODS_3, diciembre) y 1,136 (FOODS_2, enero).
-  - La excepción es HOBBIES_2: febrero 1,320 y julio 0,779.
+  - Es moderada: entre 0,894 (HOUSEHOLD_2, enero) y 1,129 (FOODS_2, enero). En el total, entre 0,942 (diciembre) y 1,057 (febrero) (`p4_anual_ajustado_categoria.csv`).
+  - La excepción es HOBBIES_2: octubre 1,281, diciembre 1,146 y julio 0,782. Su pico depende de la ponderación: por volumen estaba en febrero (1,320).
 
 ---
 
@@ -128,14 +142,18 @@ El problema principal es otro: muchos ceros de venta no son demanda nula, y hay 
 ## Salvedades
 
 - **E1, precio:** el efecto no es atribuible en el EDA. Las cifras de P3 son asociaciones, no efectos causales.
-- **E4, estacionalidad anual:** la normalización por año sube enero y baja diciembre en los departamentos con tendencia dentro del año (FOODS_3: diciembre 0,874). Queda por valorar una media móvil centrada de 2×12 meses.
+- **E4, estacionalidad anual:** la normalización por año sube enero y baja diciembre en los departamentos con tendencia dentro del año (FOODS_3: diciembre 0,897). Queda por valorar una media móvil centrada de 2×12 meses.
 - **D7, posible salida de venta:** es solo una marca. La clasificación vigente no cambia. Además, M5 no distingue la retirada del producto de la falta de stock.
 - **Muestra:** P2, P3, P4 y los outliers se calculan con la muestra de 3.059 series (D4). P1 y D7 usan las 30.490.
+- **E5 (E2/P4), ponderación de la estacionalidad:** adoptado el índice normalizado por serie. Frente a la ponderación por volumen, la estacionalidad mensual cambia hasta 0,138 por departamento (HOBBIES_2, febrero) y 0,021 en el total (`comprobaciones/p4_indice_normalizado.csv`). Para planificar unidades totales haría falta la versión por volumen.
+- **C4, Navidad:** está cerrada en la práctica en las 10 tiendas los 5 años: 24 tienda-días a cero y 26 con 1 a 11 unidades (`comprobaciones/tiendas_cerradas_lista.csv`, `caidas_parciales.csv`). C2 solo excluye los 24 primeros.
 
 ## Decisiones pendientes
 
 - **C3:** fuga suave dentro de train si ADI, CV² y L se calculan con todo train y se usan como contexto. Hay que elegir entre (a) calcularlos en el origen de cada predicción y (b) aceptarlos como propiedad casi estática de la serie. Se decide en el Sprint 2 (CU-01).
 - **T8:** la tabla larga ocupa 22,114 bytes por fila, lo que supone 916,7 MB para las 30.490 series y 43.466.893 filas (`memoria_tabla_larga.csv`). La columna `date` ocupa 8 bytes y se puede derivar de `dia_num`. Falta decidir si se quita en la tabla procesada de CU-01.
+- **C4:** se propone mantener C2 para la clasificación (afecta a 5 de 1.829 días por serie). En el Sprint 2 hay que decidir si Navidad se mantiene en la tabla de entrenamiento con una marca o se excluye.
+- **D8:** hay 11 caídas parciales de tienda sin evento (entre ellas, WI_1 del 19 al 25-10-2012) y 44 departamento-días a cero con la tienda abierta fuera de Navidad, 31 de ellos de HOBBIES_2 (`comprobaciones/caidas_parciales.csv`, `departamentos_a_cero.csv`). Solo están anotados. Falta decidir si se marcan como anomalías para la evaluación.
 
 ---
 

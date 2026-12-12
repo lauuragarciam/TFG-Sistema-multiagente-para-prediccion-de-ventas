@@ -26,14 +26,11 @@ Uso (desde la raíz del repositorio):
     python -m modules.eda.outliers_series
 """
 
-import matplotlib
-
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
 from modules.config import cargar_config
+from modules.datos.clasificacion import leer_clasificacion
 from modules.eda.preguntas_eda import CATS, barras_por_categoria, cargar
 from modules.memoria import informar_memoria
 
@@ -70,6 +67,30 @@ def umbrales_por_serie(df: pd.DataFrame, k: float, minimo: int) -> pd.DataFrame:
     return t
 
 
+def marcar_outliers(df: pd.DataFrame, k: float, minimo: int) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Añade umbral, evaluada y outlier a cada fila (solo marca, D3). Devuelve (df, umbrales por serie)."""
+    umbrales = umbrales_por_serie(df, k, minimo)
+    df = df.join(umbrales[["umbral", "evaluada"]], on="id")
+    df["evaluada"] = df["evaluada"].fillna(False).astype(bool)
+    df["outlier"] = df["evaluada"] & (df["ventas"] > df["umbral"])
+    return df, umbrales
+
+
+def contextos(base: pd.DataFrame, cfg: dict) -> tuple[dict, dict]:
+    """Contextos de cada día: (principales, ventanas previas alternativas solo para comparar)."""
+    ventana = cfg["eda"]["ventana_previa_evento"]
+    principales = {
+        "día de evento": base["dias_hasta_evento"] == 0,
+        f"{ventana} días previos a evento": base["dias_hasta_evento"].between(1, ventana),
+        "día SNAP": base["snap"] == 1,
+        "fin de semana": base["weekday"].isin(["Saturday", "Sunday"]),
+        "descuento ≥ 5 %": base["var_precio"] <= UMBRAL_DESCUENTO,
+    }
+    alternativas = {f"{v} días previos a evento (comparación)": base["dias_hasta_evento"].between(1, v)
+                    for v in cfg["outliers"]["ventanas_previas_comparacion"]}
+    return principales, alternativas
+
+
 def main():
     cfg = cargar_config()
     dir_eda = cfg["rutas"]["eda"]
@@ -78,16 +99,10 @@ def main():
     largo, _, division = cargar(cfg)
     df = unir_precio(largo, cfg, division)
     del largo
-    clas = pd.read_parquet(cfg["rutas"]["interim"] / "clasificacion_series_train.parquet",
-                           columns=["id", "tipo_demanda", "firma_division"])
-    if set(clas["firma_division"].unique()) != {division.firma()}:
-        raise AssertionError("La clasificación se generó con otra división temporal (RNF-12)")
+    clas = leer_clasificacion(cfg["rutas"]["interim"], division, ["id", "tipo_demanda"])
     informar_memoria("carga")
 
-    umbrales = umbrales_por_serie(df, k, minimo)
-    df = df.join(umbrales[["umbral", "evaluada"]], on="id")
-    df["evaluada"] = df["evaluada"].fillna(False).astype(bool)
-    df["outlier"] = df["evaluada"] & (df["ventas"] > df["umbral"])
+    df, umbrales = marcar_outliers(df, k, minimo)
     df["ratio_umbral"] = df["ventas"] / df["umbral"]
 
     # Por serie
@@ -100,22 +115,12 @@ def main():
 
     # Contexto de los días outlier frente a todos los días con venta de series evaluadas
     base = df[df["evaluada"] & (df["ventas"] > 0)].copy()
-    ventana = cfg["eda"]["ventana_previa_evento"]
-    contextos = {
-        "día de evento": base["dias_hasta_evento"] == 0,
-        f"{ventana} días previos a evento": base["dias_hasta_evento"].between(1, ventana),
-        "día SNAP": base["snap"] == 1,
-        "fin de semana": base["weekday"].isin(["Saturday", "Sunday"]),
-        "descuento ≥ 5 %": base["var_precio"] <= UMBRAL_DESCUENTO,
-    }
-    # Ventanas alternativas, solo para comparar (no se dibujan)
-    alternativas = {f"{v} días previos a evento (comparación)": base["dias_hasta_evento"].between(1, v)
-                    for v in cfg["outliers"]["ventanas_previas_comparacion"]}
+    principales, alternativas = contextos(base, cfg)   # las alternativas no se dibujan
     filas = []
     for grupo, mascara_grupo in [("TOTAL", pd.Series(True, index=base.index))] + [
             (c, base["cat_id"] == c) for c in CATS]:
-        sub, es_out = base[mascara_grupo], base.loc[mascara_grupo, "outlier"]
-        for nombre, m in (contextos | alternativas).items():
+        es_out = base.loc[mascara_grupo, "outlier"]
+        for nombre, m in (principales | alternativas).items():
             m = m[mascara_grupo]
             pct_out = 100 * m[es_out].mean() if es_out.any() else np.nan
             pct_base = 100 * m.mean()
@@ -141,7 +146,7 @@ def main():
     sens = pd.DataFrame(sens)
     sens.round(4).to_csv(dir_eda / "outliers_sensibilidad_k.csv", index=False)
 
-    barras_por_categoria(contexto, "contexto", list(contextos), [c.replace(" a ", "\na ") for c in contextos],
+    barras_por_categoria(contexto, "contexto", list(principales), [c.replace(" a ", "\na ") for c in principales],
                          "lift", "Contexto de los días outlier (lift = % en outliers / % en todos los días con venta)",
                          "lift", dir_eda / "outliers_contexto.png")
     informar_memoria("final")

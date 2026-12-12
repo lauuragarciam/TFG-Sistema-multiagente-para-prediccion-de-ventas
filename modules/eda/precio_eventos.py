@@ -25,22 +25,16 @@ import numpy as np
 import pandas as pd
 
 from modules.config import cargar_config
-from modules.datos.carga import comprobar_ficheros, dias_en_ventas
-from modules.datos.division import Division
-from modules.eda.preguntas_eda import SUPERFICIE, TINTA, TINTA_SEC, estilo, guardar, coma
+from modules.datos.division import division_desde_interim
+from modules.eda.preguntas_eda import TINTA, TINTA_SEC, estilo, guardar, coma
 
 UMBRAL_CAMBIO, TOLERANCIA, PRE, POST, N_BOOT = 0.05, 0.005, 4, 4, 1000
 COLORES = {"bajada": "#2a78d6", "subida": "#eb6834"}
 
 
-def main():
-    cfg = cargar_config()
-    dir_interim, dir_eda = cfg["rutas"]["interim"], cfg["rutas"]["eda"]
-    rutas = comprobar_ficheros(cfg["rutas"]["raw"])
-    division = Division.desde_config(cfg, pd.read_parquet(dir_interim / "calendar.parquet"),
-                                     dias_en_ventas(rutas["ventas"]))
-    rng = np.random.default_rng(cfg["muestra_eda"]["semilla"])
-
+def eventos_precio(cfg: dict, division) -> pd.DataFrame:
+    """Eventos de cambio de precio de la muestra (una fila por serie y semana 0), con v-4..v4 y la base."""
+    dir_interim = cfg["rutas"]["interim"]
     largo = pd.read_parquet(dir_interim / "ventas_muestra_largo.parquet",
                             columns=["id", "cat_id", "wm_yr_wk", "dia_num", "ventas"])
     if largo["dia_num"].max() > division.dia_fin_train:
@@ -50,6 +44,8 @@ def main():
                                                     cat_id=("cat_id", "first")).reset_index()
 
     precios = pd.read_parquet(dir_interim / "sell_prices_train.parquet")
+    if precios["wm_yr_wk"].max() > division.semana_fin_train:
+        raise AssertionError("Fuga: precios posteriores a la semana de corte")
     precios["id"] = precios["item_id"].astype(str) + "_" + precios["store_id"].astype(str) + "_evaluation"
     precios = precios.loc[precios["id"].isin(semanal["id"].unique()), ["id", "wm_yr_wk", "sell_price"]]
     df = semanal.merge(precios, on=["id", "wm_yr_wk"], how="left", validate="one_to_one")
@@ -76,18 +72,36 @@ def main():
     ev["base"] = base[evento]
     for k in range(-PRE, POST + 1):
         ev[f"v{k}"] = ventas_k[k][evento]
+    return ev
 
+
+def ratios(ev: pd.DataFrame, rng, base_col: str = "base", grupos: bool = True) -> pd.DataFrame:
+    """Cociente de sumas (ventas de la semana k / base) con IC 95 % bootstrap, por tipo (TOTAL) y,
+    si `grupos`, por tipo y categoría. El orden de los grupos fija la secuencia del generador."""
+    pares = [((t, "TOTAL"), x) for t, x in ev.groupby("tipo")]
+    if grupos:
+        pares += list(ev.groupby(["tipo", "cat_id"]))
     filas = []
-    for (tipo, grupo), d in [((t, "TOTAL"), x) for t, x in ev.groupby("tipo")] + list(ev.groupby(["tipo", "cat_id"])):
+    for (tipo, grupo), d in pares:
         idx = rng.integers(0, len(d), size=(N_BOOT, len(d)))
         for k in range(-PRE, POST + 1):
-            v, b = d[f"v{k}"].to_numpy(), d["base"].to_numpy()
+            v, b = d[f"v{k}"].to_numpy(), d[base_col].to_numpy()
             boot = v[idx].sum(axis=1) / b[idx].sum(axis=1)
+            with np.errstate(divide="ignore", invalid="ignore"):
+                mediana = np.median(v / b)
             filas.append({"tipo": tipo, "grupo": grupo, "semana": k, "n_eventos": len(d),
                           "n_series": d["id"].nunique(), "cambio_precio_mediano": d["cambio_precio"].median(),
                           "ratio_sumas": v.sum() / b.sum(), "ic95_inf": np.quantile(boot, 0.025),
-                          "ic95_sup": np.quantile(boot, 0.975), "mediana_ratios": np.median(v / b)})
-    res = pd.DataFrame(filas)
+                          "ic95_sup": np.quantile(boot, 0.975), "mediana_ratios": mediana})
+    return pd.DataFrame(filas)
+
+
+def main():
+    cfg = cargar_config()
+    dir_eda = cfg["rutas"]["eda"]
+    _, division = division_desde_interim(cfg)
+    ev = eventos_precio(cfg, division)
+    res = ratios(ev, np.random.default_rng(cfg["muestra_eda"]["semilla"]))
 
     # Conclusión con la regla fijada
     s0 = res[(res["grupo"] == "TOTAL") & (res["semana"] == 0)].set_index("tipo")

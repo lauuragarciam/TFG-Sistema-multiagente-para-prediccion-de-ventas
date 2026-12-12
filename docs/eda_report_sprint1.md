@@ -167,7 +167,7 @@ No hay pares con |r| ≥ 0,8. Entre `wm_yr_wk` y `sell_price`, r = 0,0196 (`sell
 | Rango | d_1 → como mucho d_1829 | `test_muestra_larga_solo_train` |
 | Grano | serie × día a la venta (desde el primer precio) | D2 |
 | Series | 3.060 seleccionadas; 3.059 con filas | `metadatos_eda.json` |
-| Clave (`id`, `dia_num`) | **no comprobado** como clave única con un fichero | — |
+| Clave (`id`, `dia_num`) | única: 0 duplicadas | `comprobaciones/muestra_integridad.csv` |
 
 **Esquema** (`memoria_tabla_larga.csv`):
 - `id`, `item_id`, `dept_id`, `cat_id`, `store_id` y `state_id`: category.
@@ -176,11 +176,15 @@ No hay pares con |r| ≥ 0,8. Entre `wm_yr_wk` y `sell_price`, r = 0,0196 (`sell
 
 ### 2. Nulos
 
-**No hay perfil de nulos en ningún fichero** (T11). Las ventas se leen como int32, y esa lectura falla si hay valores vacíos. Después se reducen a int16 tras comprobar el rango (T1).
+0 nulos en las 10 columnas (`comprobaciones/muestra_integridad.csv`). Se calculó con `comprobaciones_sprint1.py`, no con los scripts de la skill (T11).
 
 ### 3. Duplicados
 
-**No comprobado** con un fichero. Por construcción, la tabla es el `melt` de una fila por serie, así que no debería haber duplicados, pero no hay un recuento guardado.
+| Comprobación | Resultado | Fuente |
+|---|---|---|
+| Filas duplicadas | 0 | `comprobaciones/muestra_integridad.csv` |
+| Claves duplicadas (`id`, `dia_num`) | 0 | ídem |
+| Filas por serie = 1829 − primer_dia + 1 | se cumple en las 3.059 series (0 discrepancias; D2) | ídem |
 
 ### 4. Validez
 
@@ -199,7 +203,12 @@ No hay pares con |r| ≥ 0,8. Entre `wm_yr_wk` y `sell_price`, r = 0,0196 (`sell
 | Ventas medias por serie-día | 1,394 | 1,432 | ídem |
 | Mediana por serie del % de días sin venta | 64,47 | 63,77 | ídem |
 
-Es una distribución con muchos ceros. Por eso no se resume con media y desviación típica globales (T11).
+| Columna | Asimetría | Curtosis | % de series con \|asimetría\| > 2 | Marca | Fuente |
+|---|---|---|---|---|---|
+| `ventas`, todas las filas | 13,44 | 424,49 | — | asimetría > 2 | `comprobaciones/muestra_asimetria.csv` |
+| `ventas`, mediana por serie | 2,27 | 6,77 | 60,6 (FOODS 55,8; HOBBIES 73,3; HOUSEHOLD 60,3) | asimetría > 2 | ídem |
+
+Es una distribución con muchos ceros y una cola derecha larga. Por eso no se resume con media y desviación típica globales (T11), y los outliers se tratan serie a serie (T9).
 
 ### 6. Outliers
 
@@ -212,6 +221,15 @@ Fuentes: `outliers_sensibilidad_k.csv` y `outliers_contexto.csv`.
 ### 7. Correlaciones
 
 La skill no se ejecutó (T11). La relación entre precio y ventas se trata en P3: mediana de Spearman −0,009 (`p3_correlacion_resumen.csv`; E1).
+
+**Estacionalidad y eventos** (índice normalizado por serie; E2, E5):
+
+| Perfil | Resultado | Fuente |
+|---|---|---|
+| Semanal, total | sábado 1,207 y domingo 1,195; mínimo, miércoles 0,877 | `p4_semanal_categoria.csv` |
+| Mensual ajustado por año, total | de 0,942 (diciembre) a 1,057 (febrero) | `p4_anual_ajustado_categoria.csv` |
+| Mensual ajustado por año, departamento | de 0,782 (HOBBIES_2, julio) a 1,281 (HOBBIES_2, octubre) | `p4_anual_ajustado_departamento.csv` |
+| National sin Navidad frente a los días sin evento del mismo año, 2012-2015 | 0,971; 0,982; 0,943; 0,935 | `p2_eventos_por_anio.csv` |
 
 ### 8. Lógica de negocio
 
@@ -238,16 +256,16 @@ Fuente: `references/eda_checklist.md`. Tiene 43 puntos, aunque su título dice 4
 | 3 | Número de columnas igual al esquema | C | `TIPOS_CALENDAR` y `TIPOS_PRECIOS` de `carga.py` (la lectura falla si falta alguna columna) |
 | 4 | Nombres de columna sin ambigüedad | C | `*_data_overview.txt` |
 | 5 | Grano identificado | C | Fichas A-C; D4 |
-| 6 | Clave única verificada | P | Calendar y precios, sí. La muestra (`id`, `dia_num`), no |
+| 6 | Clave única verificada | C | Calendar y precios (fichas A y B); muestra: 0 claves duplicadas (`comprobaciones/muestra_integridad.csv`) |
 | 7 | Tipos correctos | C | T1 |
 | 8 | Uniones sin multiplicar filas | C | N7; `unir_precio` en `outliers_series.py` |
-| 9 | Nulos revisados en todas las columnas | P | Calendar y precios con `null_profiler`; en la muestra solo de forma implícita para `ventas` |
+| 9 | Nulos revisados en todas las columnas | C | Calendar y precios con `null_profiler`; muestra: 0 nulos en las 10 columnas (`comprobaciones/muestra_integridad.csv`) |
 | 10 | % de nulos frente a umbrales | C | `*_null_profiler.csv` |
 | 11 | Columnas con > 30 % de nulos justificadas | C | D1 |
 | 12 | Ceros estructurales verificados | C | D2, C2, D7, N3 |
 | 13 | Nulos esperados documentados | C | D1 |
-| 14 | Filas duplicadas | P | Calendar y precios, sí; la muestra, no |
-| 15 | Claves duplicadas | P | Ídem |
+| 14 | Filas duplicadas | C | Calendar y precios (fichas A y B); muestra: 0 (`comprobaciones/muestra_integridad.csv`) |
+| 15 | Claves duplicadas | C | Ídem |
 | 16 | Duplicados parciales (versiones) | N/A | Un precio por clave y semana; no hay versiones |
 | 17 | Tasa de duplicados < 1 % | C | 0 (`sell_prices_estructura.csv`) |
 | 18 | Rangos numéricos plausibles | C | Precio de 0,01 a 107,32; ventas (T1) |
@@ -256,7 +274,7 @@ Fuente: `references/eda_checklist.md`. Tiene 43 puntos, aunque su título dice 4
 | 21 | Integridad referencial | C | D2: 8 series sin precio, documentadas |
 | 22 | Booleanos coherentes | C | `snap_*` solo 0/1 |
 | 23 | Estadísticos descriptivos | C | `*_distribution_summary.csv`, `muestra_vs_total.csv`, `adi_cuantiles.csv` |
-| 24 | Asimetría > 2 anotada | P | Precio 2,217, anotado en este informe; no hay asimetría de ventas en ningún fichero |
+| 24 | Asimetría > 2 anotada | C | Precio 2,217 (ficha B); ventas: 13,44 global y 2,27 de mediana por serie (`comprobaciones/muestra_asimetria.csv`) |
 | 25 | Outliers IQR/z revisados | C | T3 (precios), T9 y T11 (ventas serie a serie) |
 | 26 | Ninguna categoría domina (> 90 %) | C | `intermitencia_resumen_global.csv` (máximo: intermitente, 72,75 %) |
 | 27 | Cobertura de fechas continua | C | 1.829 fechas distintas en 1.829 días |
@@ -266,8 +284,8 @@ Fuente: `references/eda_checklist.md`. Tiene 43 puntos, aunque su título dice 4
 | 31 | Correlaciones casi nulas investigadas | C | Precio-ventas ≈ 0, investigado en el estudio de eventos (E1) |
 | 32 | Tiempo monótono o huecos documentados | C | Días contiguos (`test_conjuntos_contiguos_y_ordenados`); sin huecos de precio |
 | 33 | Actualidad de los datos | N/A | Conjunto histórico cerrado; el corte es d_1829 por diseño (N1) |
-| 34 | Caídas o picos de volumen | P | Tienda cerrada en Navidad (C2); no hay revisión guardada de caídas parciales de volumen diario |
-| 35 | Efectos de fin de semana y festivos | C | P2, P4 |
+| 34 | Caídas o picos de volumen | C | Tienda cerrada en Navidad (C2, C4); 47 caídas parciales, 11 de ellas sin evento, y departamentos a cero (D8; `comprobaciones/caidas_parciales.csv`, `departamentos_a_cero.csv`) |
+| 35 | Efectos de fin de semana y festivos | C | P2 (también por año, `p2_eventos_por_anio.csv`) y P4 (índice normalizado por serie, E5) |
 | 36 | Relación ingresos-margen | N/A | No hay ingresos ni márgenes |
 | 37 | Columnas derivadas verificadas | C | `dia_num` frente a `d` (tests); ADI y tipo recalculados desde el parquet |
 | 38 | Totales por segmento cuadran | C | `muestra_vs_total.csv`; suma de `intermitencia_por_categoria.csv` = 30.490 |
@@ -277,4 +295,4 @@ Fuente: `references/eda_checklist.md`. Tiene 43 puntos, aunque su título dice 4
 | 42 | Informe EDA completo | C | Este documento |
 | 43 | Siguiente paso confirmado | S | Propuesto en `findings_summary_sprint1.md`; falta tu confirmación |
 
-**Estado del EDA:** listo para continuar, con dos puntos abiertos que no bloquean: la clave y los duplicados de la muestra (puntos 6, 14 y 15) y la confirmación del siguiente paso.
+**Estado del EDA:** listo para continuar. Solo queda abierto el punto 43, la confirmación del siguiente paso. Las anomalías encontradas en el punto 34 quedan anotadas en el registro (C4, D8) y no bloquean.

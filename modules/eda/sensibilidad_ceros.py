@@ -26,7 +26,7 @@ import pandas as pd
 from modules.config import cargar_config
 from modules.datos.carga import (ID_COLS, cargar_calendar, cargar_precios, comprobar_ficheros,
                                  dias_en_ventas, dias_tienda_cerrada, leer_ventas_ancho)
-from modules.datos.clasificacion import TIPOS_DEMANDA, clasificar, estadisticos_con_mascara
+from modules.datos.clasificacion import TIPOS_DEMANDA, clasificar, estadisticos_con_mascara, leer_clasificacion
 from modules.datos.division import Division
 from modules.memoria import informar_memoria
 
@@ -102,11 +102,7 @@ def main():
     informar_memoria("pasada 2 (variantes)")
 
     # La variante C debe reproducir exactamente la clasificación vigente (C2)
-    vigente = pd.read_parquet(dir_interim / "clasificacion_series_train.parquet",
-                              columns=["id", "adi", "cv2", "n_periodos", "tipo_demanda", "firma_division"])
-    if set(vigente["firma_division"].unique()) != {division.firma()}:
-        raise AssertionError("La clasificación vigente se generó con otra división temporal (RNF-12)")
-    vigente = vigente.set_index("id")
+    vigente = leer_clasificacion(dir_interim, division, ["id", "adi", "cv2", "n_periodos", "tipo_demanda"]).set_index("id")
     a = df.set_index("id")
     v = vigente.reindex(a.index)
     comprobaciones = {

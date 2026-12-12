@@ -18,20 +18,14 @@ import pandas as pd
 TIPOS_DEMANDA = ("suave", "erratica", "intermitente", "irregular")
 
 
-def estadisticos_bloque(ventas: np.ndarray, primer_dia: np.ndarray) -> pd.DataFrame:
-    """ADI y CV² de un bloque de series contando todos los días desde el primer precio.
-
-    No excluye los días de tienda cerrada: es la definición anterior a C2 (variante A de
-    sensibilidad_ceros.py). La clasificación vigente usa `mascara_dias_validos`.
-
-    ventas: matriz (series x días); la columna j es el día d_{j+1}.
-    primer_dia: dia_num del primer día a la venta de cada serie. Un valor mayor
-        que el número de columnas indica que la serie no está a la venta en el periodo.
-    """
-    n_dias = ventas.shape[1]
-    dia = np.arange(1, n_dias + 1, dtype=np.int32)
-    en_venta = dia[None, :] >= primer_dia[:, None]
-    return estadisticos_con_mascara(ventas, en_venta)
+def leer_clasificacion(dir_interim, division, columnas=None) -> pd.DataFrame:
+    """Lee clasificacion_series_train.parquet (las `columnas` pedidas, o todas) y comprueba
+    que se generó con la división temporal `division` (RNF-12)."""
+    leer = None if columnas is None else list(dict.fromkeys([*columnas, "firma_division"]))
+    df = pd.read_parquet(dir_interim / "clasificacion_series_train.parquet", columns=leer)
+    if set(df["firma_division"].unique()) != {division.firma()}:
+        raise AssertionError("La clasificación se generó con otra división temporal (RNF-12)")
+    return df if columnas is None else df[list(columnas)]
 
 
 def mascara_dias_validos(primer_dia: np.ndarray, abierto: np.ndarray) -> np.ndarray:

@@ -161,19 +161,28 @@ def leer_ventas_ancho(ruta: Path, ultimo_dia: int, filas_por_bloque: int) -> Ite
             yield _reducir_ventas(bloque[ID_COLS + cols_dias], cols_dias)
 
 
+def ventas_por_dia(ruta: Path, ultimo_dia: int, filas_por_bloque: int, claves=("store_id",)) -> dict:
+    """Ventas totales por grupo (`claves`) y día entre d_1 y d_{ultimo_dia}, leyendo por bloques.
+
+    Devuelve {grupo: vector int64 de `ultimo_dia` posiciones}; la posición j es el día d_{j+1}.
+    El grupo es un str con una sola clave y una tupla de str con varias.
+    """
+    cols_dias = [f"d_{i}" for i in range(1, ultimo_dia + 1)]
+    total: dict = {}
+    for bloque in leer_ventas_ancho(ruta, ultimo_dia, filas_por_bloque):
+        for grupo, d in bloque.groupby(list(claves), observed=True):
+            clave = str(grupo[0]) if len(claves) == 1 else tuple(map(str, grupo))
+            total[clave] = total.get(clave, 0) + d[cols_dias].to_numpy(np.int64).sum(axis=0)
+    return total
+
+
 def dias_tienda_cerrada(ruta: Path, ultimo_dia: int, filas_por_bloque: int) -> dict[str, np.ndarray]:
     """Días en que cada tienda tiene ventas totales 0 (tienda cerrada), entre d_1 y d_{ultimo_dia}.
 
     Devuelve {store_id: vector booleano de `ultimo_dia` posiciones}; la posición j es el día d_{j+1}.
     Solo lee las columnas hasta `ultimo_dia` (registro, C2).
     """
-    cols_dias = [f"d_{i}" for i in range(1, ultimo_dia + 1)]
-    total: dict[str, np.ndarray] = {}
-    for bloque in leer_ventas_ancho(ruta, ultimo_dia, filas_por_bloque):
-        for tienda, d in bloque.groupby("store_id", observed=True):
-            suma = d[cols_dias].to_numpy(np.int64).sum(axis=0)
-            total[str(tienda)] = total.get(str(tienda), 0) + suma
-    return {t: s == 0 for t, s in total.items()}
+    return {t: s == 0 for t, s in ventas_por_dia(ruta, ultimo_dia, filas_por_bloque).items()}
 
 
 def ancho_a_largo(bloque: pd.DataFrame, calendar: pd.DataFrame) -> pd.DataFrame:

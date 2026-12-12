@@ -40,7 +40,8 @@ from matplotlib.ticker import FuncFormatter
 from modules.config import cargar_config
 from modules.datos.carga import (cargar_calendar, cargar_precios, comprobar_ficheros, dias_en_ventas,
                                  dias_tienda_cerrada, inicio_disponibilidad, leer_ventas_ancho)
-from modules.datos.clasificacion import TIPOS_DEMANDA, clasificar, estadisticos_con_mascara, mascara_dias_validos
+from modules.datos.clasificacion import (TIPOS_DEMANDA, clasificar, estadisticos_con_mascara, leer_clasificacion,
+                                         mascara_dias_validos)
 from modules.datos.division import Division
 from modules.eda.preguntas_eda import COLOR_CAT, SUPERFICIE, TINTA, TINTA_SEC, coma, estilo, guardar
 from modules.memoria import informar_memoria
@@ -61,11 +62,8 @@ def main():
     T = division.dia_fin_train
     print(division.resumen())
 
-    vigente = pd.read_parquet(dir_interim / "clasificacion_series_train.parquet",
-                              columns=["id", "cat_id", "store_id", "adi", "cv2", "tipo_demanda", "firma_division"])
-    if set(vigente["firma_division"].unique()) != {division.firma()}:
-        raise AssertionError("La clasificación vigente se generó con otra división temporal (RNF-12)")
-    vigente = vigente.set_index("id")
+    vigente = leer_clasificacion(dir_interim, division, ["id", "cat_id", "store_id", "adi", "cv2", "tipo_demanda",
+                                                         "firma_division"]).set_index("id")
 
     inicio = inicio_disponibilidad(cargar_precios(rutas["precios"], hasta_semana=division.semana_fin_train), cal)
     inicio["id"] = inicio["item_id"].astype(str) + "_" + inicio["store_id"].astype(str) + "_evaluation"
