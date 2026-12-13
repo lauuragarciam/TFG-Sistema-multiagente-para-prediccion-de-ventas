@@ -12,6 +12,8 @@
 
 ## Resumen
 
+**Valoración:** el sprint cumplió su objetivo: P1-P4 respondidas y conclusiones por agente escritas, con unas 15 h frente a las 16 h previstas, ampliaciones incluidas. A esas 15 h hay que sumar lo dedicado el 12-12 a completar las tareas 9 y 10, que no se estimó (ver «Horas frente al plan»).
+
 **Entregado:** carga con memoria controlada, división temporal sin fuga con tests y EDA que responde a las cuatro preguntas del plan (intermitencia, eventos y SNAP, precio, estacionalidad).
 
 **Completado al final, el 2026-12-12:**
@@ -47,16 +49,18 @@
 2. **Aislar el test desde la carga.** El EDA solo lee los días de train, y unos tests comprueban que no se cuele ningún día posterior.
 3. **Copiar y comparar antes de cambiar.** Permitió refactorizar sin alterar ninguna salida y saber qué cambiaba exactamente al modificar P4.
 4. **Fijar la regla antes de mirar el resultado.** En precio llevó a concluir «efecto no atribuible» en lugar de forzar una interpretación.
+5. **Tests y copias antes de cada cambio.** Permitieron comprobar que el refactor y los cambios de criterio (C2, E5) no alteraban las salidas de forma inesperada: lo que cambiaba se podía localizar y explicar fichero a fichero.
+6. **El proceso detectó y corrigió errores propios antes de cerrar el sprint.** La explicación de National por años se revisó al calcularlo frente a los días sin evento de cada año, y se corrigió en el registro dejando la nota original como histórico.
 
 ## Qué no funcionó
 
 | Problema | Causa de fondo | Categoría |
 |---|---|---|
 | Dos tareas incompletas pasaron por cerradas hasta el 12-12 | El plan no se actualizó desde el 18-11: las tareas seguían en «Pendiente» y el cierre se dio por bueno sin contrastarlo con él | Planificación |
-| El sprint creció sin revisar el plazo, aunque el plan lo exigía | Las 25 dudas se atendieron según surgían, sin separar las necesarias de las que podían esperar | Alcance |
+| El sprint creció sin revisar el plazo, aunque el plan lo exigía | Las revisiones y comprobaciones adicionales que planteé durante el análisis se atendieron según surgían, sin separar las necesarias de las que podían esperar | Alcance |
 | La nota «National sin efecto consistente» tenía mal la explicación y se corrigió el 12-12 | Se compararon años con un índice que arrastra el nivel general de cada año, sin mirar antes los días sin evento | Técnica |
-| Hubo que regenerar las salidas de cuatro scripts al excluir los días de tienda cerrada (C2) | La definición de «día válido» se cambió cuando ya había resultados que dependían de ella | Calidad de datos |
-| El refactor y las comprobaciones del 20-11 siguen sin commit | No había un criterio de cuándo hacer commit, y llegó la pausa | Técnica |
+| Hubo que regenerar las salidas de cuatro scripts al excluir los días de tienda cerrada (C2) | La definición de «día válido» se cambió cuando ya había resultados que dependían de ella. El cambio quedó documentado, con copia de las salidas anteriores y comparación fichero a fichero | Calidad de datos |
+| El refactor y las comprobaciones del 20-11 estuvieron sin commit hasta el 12-12 | No había un criterio de cuándo hacer commit, y llegó la pausa | Técnica |
 
 ## Sorpresas
 
@@ -69,7 +73,7 @@
 ## Reflexión de la autora
 
 - **Lo más difícil** fue entender los datos: ver la cantidad de ventas anómalas y pensar por qué salía cada cosa así.
-- **Las 25 dudas** ayudaron a asentar el sprint, pero lo alargaron bastante.
+- **Las revisiones y comprobaciones adicionales que planteé durante el análisis** ayudaron a asentar el sprint, pero lo alargaron bastante.
 - **Al retomar el trabajo** costó ubicarse, pero en media hora estaba otra vez al día gracias a los documentos del sprint.
 
 ---
@@ -90,9 +94,9 @@ Responsable: la autora.
 |---|---|---|
 | ~~Escribir las conclusiones por agente~~ **Cumplida (2026-12-12)** | Antes de planificar el Sprint 2 | Sección en `findings_summary_sprint1.md` con los cuatro agentes y el coordinador |
 | ~~Completar la tendencia anual (total y categorías) o descartarla por escrito~~ **Cumplida (2026-12-12)** | Antes de planificar el Sprint 2 | Salida nueva, o nota en el plan: `p4_nivel_por_anio_categoria.csv` |
-| Hacer commit del trabajo posterior al 19-11 | Al revisar estos documentos | `git status` limpio |
+| ~~Hacer commit del trabajo posterior al 19-11~~ **Cumplida (2026-12-12):** commits `aff8515` y `4acaef1`; el cierre del sprint lleva la etiqueta `sprint1` (en `1d8d45c`) | Al revisar estos documentos | `git status` limpio |
 | Anotar las horas al terminar cada sesión | Desde la primera sesión del Sprint 2 | Columna de horas reales rellena en el plan |
 | Actualizar el estado de las tareas al acabar cada sesión y contrastarlo antes de cerrar | Desde la primera sesión del Sprint 2 | Ninguna tarea hecha sigue en «Pendiente» |
-| Clasificar cada duda nueva: bloquea el sprint o va a `../pendientes.md` | Durante el Sprint 2 | Las ampliaciones aparecen en el plan con sus horas |
+| Clasificar cada cuestión nueva: bloquea el sprint o va a `../pendientes.md` | Durante el Sprint 2 | Las ampliaciones aparecen en el plan con sus horas |
 
 **Próxima revisión:** al cerrar el Sprint 2, para comprobar si estas acciones se cumplieron.

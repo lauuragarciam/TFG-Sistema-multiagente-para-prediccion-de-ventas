@@ -225,3 +225,6 @@ data/
 output/
 *.csv
 *.parquet
+
+# Notas privadas (no se suben al repositorio)
+privado/
