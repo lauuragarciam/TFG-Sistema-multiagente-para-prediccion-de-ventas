@@ -95,7 +95,7 @@ Responsable: la autora.
 | ~~Escribir las conclusiones por agente~~ **Cumplida (2026-12-12)** | Antes de planificar el Sprint 2 | Sección en `findings_summary_sprint1.md` con los cuatro agentes y el coordinador |
 | ~~Completar la tendencia anual (total y categorías) o descartarla por escrito~~ **Cumplida (2026-12-12)** | Antes de planificar el Sprint 2 | Salida nueva, o nota en el plan: `p4_nivel_por_anio_categoria.csv` |
 | ~~Hacer commit del trabajo posterior al 19-11~~ **Cumplida (2026-12-12):** commits `aff8515` y `4acaef1`; el cierre del sprint lleva la etiqueta `sprint1` (en `1d8d45c`) | Al revisar estos documentos | `git status` limpio |
-| Anotar las horas al terminar cada sesión | Desde la primera sesión del Sprint 2 | Columna de horas reales rellena en el plan |
+| Anotar las horas al terminar cada sesión, en [horas.md](../horas.md) | Desde la primera sesión del Sprint 2 | Columna de horas reales rellena en el plan |
 | Actualizar el estado de las tareas al acabar cada sesión y contrastarlo antes de cerrar | Desde la primera sesión del Sprint 2 | Ninguna tarea hecha sigue en «Pendiente» |
 | Clasificar cada cuestión nueva: bloquea el sprint o va a `../pendientes.md` | Durante el Sprint 2 | Las ampliaciones aparecen en el plan con sus horas |
 
