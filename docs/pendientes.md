@@ -31,8 +31,13 @@
 - [ ] **Contexto de eventos del coordinador (nueva, 2026-12-12):** usar el tipo de evento, como dice `notas.md`, o el festivo concreto o su signo. El tipo National mezcla festivos con efectos opuestos (Thanksgiving 0,567, New Year 0,771 y Labor Day 1,247; `p2_eventos_por_nombre.csv`, `indice_dow`). En contra del festivo concreto: los eventos de test no aparecen en validación (`notas.md`) y en train hay 5 días de cada festivo.
 - [ ] **E1:** la tendencia previa descendente desde la semana −4 no la explican las fiestas. La causa es desconocida (hipótesis sin comprobar: los precios se tocan en productos cuyas ventas ya van bajando).
 
-## 3. Backlog del Sprint 2
+## 3. Backlog de los Sprints 2 y 3 (propuesta de alcance)
 
+**Propuesta de alcance**, que se confirmará al planificar cada sprint con `analysis-planning`. El baseline se separa de la construcción de la tabla porque necesita las métricas para evaluarse y tiene decisiones de modelado propias; juntarlo con la tabla repetiría el problema de alcance que señala la retrospectiva del Sprint 1 (el sprint creció sin revisar el plazo).
+
+### 3.1. Sprint 2: Datos listos para modelar
+
+- [ ] Planificar con `analysis-planning`.
 - [ ] **Huecos intermedios largos (previa a la tabla de CU-01).** Al graficar series concretas (12-12) aparecen rachas de varios meses a cero en mitad de la serie, con el producto a la venta según los precios (p. ej. HOUSEHOLD_2_257_TX_2, FOODS_1_076_WI_2, HOBBIES_1_354_TX_3). D7 solo marca rachas finales, así que estos ceros cuentan como demanda nula en el ADI y en el entrenamiento. Analizar: cuántas series los tienen y de qué longitud; si se repiten en los mismos meses cada año (estacionalidad, como en un producto de temporada) o no (posible rotura de stock o retirada temporal); y decidir si se marcan, se excluyen o se dejan. Relacionado con D7, C2/C5, la tarea de estacionalidad y clasificación de este backlog y el aprendizaje de la retrospectiva sobre cerrar qué días son válidos.
   - **Ejemplos comprobados en train** (los tres con precio todas las semanas del hueco):
     - HOUSEHOLD_2_257_TX_2, posible estacionalidad: se repite cada otoño (22-09-2012 a 02-01-2013, 103 días; 17-09 a 11-12-2013, 86; 06-10-2014 a 11-02-2015, 129).
@@ -40,21 +45,36 @@
     - HOBBIES_1_354_TX_3, hueco único: 03-05 a 28-12-2014 (240 días); el siguiente más largo es de 5.
   - **Idea 1, qué hueco es anómalo:** la longitud sola no basta, porque depende de cuánto vende la serie. Reutilizar el criterio de D7, que compara la duración con el ADI de la serie.
   - **Idea 2, efecto en la clase:** los huecos inflan el ADI y pueden cambiar la clase. En HOBBIES_1_354_TX_3, sin el hueco de 240 días el ADI pasa de 1,62 a 1,05 y la serie, de intermitente a suave. Como el criterio de D7 usa ese mismo ADI, conviene calcularlo sin el hueco que se evalúa.
-- [ ] CU-01 completo: tabla procesada con las variables de los agentes.
+- [ ] **Tabla de CU-01 con las variables de los agentes** (CU-01 completo: tabla procesada).
 - [ ] **Regla de fuga para la tabla de CU-01.** El calendario completo (eventos, SNAP) y los precios (N11) se conocen de antemano y pueden usarse para cualquier día; solo las ventas quedan limitadas a cada conjunto. En el EDA se usó solo calendar_train (N9); con la ventana de N5 (2 días) no afecta a ningún día de train, porque el primer evento tras el corte es la Super Bowl (07-02-2016). Solo el perfil de 7 días previos pierde el 31-01. En CU-01, «días hasta el próximo evento» debe calcularse con el calendario completo.
-- [ ] RF-01 / CU-02: comando de EDA automático (hoy cubierto solo en parte).
-- [ ] Baseline LightGBM con RMSE en validación y el test intacto.
-- [ ] P3 con todo el conjunto por bloques de tienda: en el Sprint 1 se hizo solo con la muestra de 3.059 series.
-- [ ] **Sensibilidad del precio (opcional, N11):** comparar en validación el agente de precios con el precio de la semana actual frente al de la semana anterior.
-- [ ] Estacionalidad y clasificación: comprobar si los productos de temporada salen como intermitentes solo por sus meses sin ventas. Opciones: ADI en la ventana activa o indicador de concentración estacional, con un punto de comparación aleatorio (reordenar los días) para separar estacionalidad de ruido. Indicio débil del Sprint 1: solo el 3,85 % de las series con al menos dos años completos concentra más del 50 % de sus ventas en tres meses (`comprobaciones/concentracion_estacional_departamento.csv`).
-- [ ] Media móvil centrada 2×12 (E4) a nivel de departamento. La skill `time-series-analysis` se retiró de `.claude/skills/`; si hace falta para series agregadas, se puede reinstalar desde `nimrodfisher/data-analytics-skills` (carpeta `03-data-analysis-investigation/time-series-analysis`).
-- [ ] Ventas muy asimétricas (asimetría 13,44 global; 60,6 % de las series con |asimetría| > 2): valorar la pérdida y la métrica del modelo.
+- [ ] **Tests de no-fuga y de esquema de la tabla de CU-01** (RNF-12): ninguna variable de ventas usa días posteriores al día que describe, y la tabla tiene las columnas y los tipos previstos.
+- [ ] **Diccionario de datos de la tabla de CU-01** (skill `data-dictionary`): significado, origen y cálculo de cada columna.
+- [ ] **Probar el bucle Ralph (técnica de Geoffrey Huntley; plugin oficial Ralph Loop de Claude Code), recomendado por el tutor como uso avanzado de IA.** Pendiente de confirmar con el tutor que se refería a esto. Plan: (1) instalar el plugin y probarlo con una tarea trivial en una rama desechable, comprobando que funciona en Windows; (2) usarlo en una tarea de código del Sprint 2 cuyo éxito definan tests escritos o aprobados por la autora (p. ej. la tabla de CU-01 con los tests de no-fuga), con `--max-iterations` bajo y en su propia rama; (3) documentar en la memoria cómo se usó, cuántas iteraciones hizo y qué hubo que corregir. No se usa para decisiones de análisis.
 - [ ] Tratamiento de las 10 series sin historial en train (Problema 2 del resumen).
+- [ ] Estacionalidad y clasificación: comprobar si los productos de temporada salen como intermitentes solo por sus meses sin ventas. Opciones: ADI en la ventana activa o indicador de concentración estacional, con un punto de comparación aleatorio (reordenar los días) para separar estacionalidad de ruido. Indicio débil del Sprint 1: solo el 3,85 % de las series con al menos dos años completos concentra más del 50 % de sus ventas en tres meses (`comprobaciones/concentracion_estacional_departamento.csv`).
 - [ ] Fin de semana: decidir si va como variable de estacionalidad semanal o como evento.
-- [ ] Planificar con `analysis-planning`.
+- [ ] P3 con todo el conjunto por bloques de tienda: en el Sprint 1 se hizo solo con la muestra de 3.059 series.
+- [ ] Media móvil centrada 2×12 (E4) a nivel de departamento. La skill `time-series-analysis` se retiró de `.claude/skills/`; si hace falta para series agregadas, se puede reinstalar desde `nimrodfisher/data-analytics-skills` (carpeta `03-data-analysis-investigation/time-series-analysis`).
+- [ ] RF-01 / CU-02: comando de EDA automático (hoy cubierto solo en parte).
+- [ ] **Prueba de humo de la tabla (opcional):** predictor ingenuo estacional (ventas del mismo día de la semana anterior) evaluado con RMSE sobre validación. No se ajusta nada con validación ni se usa el test (RNF-01). Es el caso más simple de RF-20.
+
+### 3.2. Sprint 3: Baseline y evaluación
+
+- [ ] **Métricas de RF-21:** RMSE, MAE, sesgo medio y WRMSSE.
+- [ ] **Baseline LightGBM (RF-19)**, con RMSE en validación y el test intacto. Decisiones de modelado:
+  - [ ] Función de pérdida para demanda intermitente. Ventas muy asimétricas (asimetría 13,44 global; 60,6 % de las series con |asimetría| > 2): valorar la pérdida y la métrica del modelo.
+  - [ ] Memoria con 8 GB (RNF-07): entrenar por tienda, con una submuestra o en Kaggle/Colab.
+  - [ ] Si el baseline usa o no el conjunto de validación (abierto en `notas.md`, imparcialidad de la comparación).
+- [ ] **Predictores simples de RF-20** (p. ej. la media móvil), además del ingenuo estacional del Sprint 2 si se hace.
+
+### 3.3. Transversales (memoria)
+
 - [ ] Capítulo de LaTeX por sprint (preguntar por la plantilla oficial).
 - [ ] Citar en la memoria las fuentes de terceros, todas con licencia MIT: `nimrodfisher/data-analytics-skills` (skills de análisis y agente `analysis-reviewer`), `mattpocock/skills` (skills de código, diseño y aprendizaje) y `cursor/plugins` (pstack: principios de verificación recogidos en `CLAUDE.md`). ~~Sustituir las referencias informales como fuente en el registro.~~ **Hecho (2026-12-13):** cada supuesto cita su motivo (requisito o decisión de diseño). Las skills se citan ya en `README.md` (2026-12-14).
-- [ ] **Probar el bucle Ralph (técnica de Geoffrey Huntley; plugin oficial Ralph Loop de Claude Code), recomendado por el tutor como uso avanzado de IA.** Pendiente de confirmar con el tutor que se refería a esto. Plan: (1) instalar el plugin y probarlo con una tarea trivial en una rama desechable, comprobando que funciona en Windows; (2) usarlo en una tarea de código del Sprint 2 cuyo éxito definan tests escritos o aprobados por la autora (p. ej. la tabla de CU-01 con los tests de no-fuga), con `--max-iterations` bajo y en su propia rama; (3) documentar en la memoria cómo se usó, cuántas iteraciones hizo y qué hubo que corregir. No se usa para decisiones de análisis.
+
+### 3.4. Para el sprint de los agentes
+
+- [ ] **Sensibilidad del precio (opcional, N11):** comparar en validación el agente de precios con el precio de la semana actual frente al de la semana anterior.
 
 ## 4. Backlog del sprint de diseño de la arquitectura de los agentes
 
