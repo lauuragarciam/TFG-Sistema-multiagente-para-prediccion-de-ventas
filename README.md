@@ -15,7 +15,7 @@ El Sprint 1 (carga de datos, división temporal y análisis exploratorio) está 
 - `modules/eda/`: scripts del análisis exploratorio.
 - `tests/`: pruebas unitarias.
 - `docs/`: requisitos, casos de uso, registro de supuestos, diagramas y documentos de cada sprint.
-- `.claude/skills/`: skills de análisis utilizadas con Claude Code.
+- `.claude/skills/` y `.claude/agents/`: skills y agentes utilizados con Claude Code.
 - `data/` y `output/`: datos intermedios y resultados generados. No se incluyen en el repositorio.
 
 ## Instalación
@@ -78,4 +78,4 @@ Todos los comandos se ejecutan desde la raíz del repositorio.
 
 El desarrollo se apoya en Claude Code con skills de análisis; las reglas de uso se recogen en [CLAUDE.md](CLAUDE.md).
 
-Las skills de `.claude/skills/` proceden del repositorio [nimrodfisher/data-analytics-skills](https://github.com/nimrodfisher/data-analytics-skills), distribuido con licencia MIT, y se utilizan sin modificaciones.
+Las skills de `.claude/skills/` y el agente de `.claude/agents/` proceden de los repositorios [nimrodfisher/data-analytics-skills](https://github.com/nimrodfisher/data-analytics-skills) y [mattpocock/skills](https://github.com/mattpocock/skills), ambos con licencia MIT, y se utilizan sin modificaciones.

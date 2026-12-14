@@ -18,8 +18,8 @@ La autora toma todas las decisiones de análisis y diseño. Tu papel es proponer
 - `data/interim/`, `data/processed/` y `output/`: datos y salidas generados. No se suben a git.
 - `docs/`: documentos comunes a todo el proyecto (`requisitos.md`, `casos_de_uso.md`, `notas.md`, `registro_supuestos.md`, `pendientes.md`, `horas.md`, `Diagramas/`).
 - `docs/sprintN/`: documentos de cada sprint (plan, informe, resumen de hallazgos y retrospectiva).
-- `.claude/skills/`: skills de análisis de terceros. No se modifican.
-- `privado/`: notas personales de la autora. **No lo leas, no lo cites y no muevas nada ahí salvo que te lo pida.**
+- `.claude/skills/` y `.claude/agents/`: skills y agentes de terceros. No se modifican.
+- `privado/`: notas personales de la autora. **No lo leas, no lo cites y no muevas nada ahí salvo que te lo pida.** Única excepción: el material de la skill `teach`, en `privado/aprendizaje/`.
 
 ## Reglas de datos (RNF-01, RNF-12)
 
@@ -37,6 +37,8 @@ La autora toma todas las decisiones de análisis y diseño. Tu papel es proponer
 - No cambies un criterio, umbral o supuesto por tu cuenta: propón el cambio con su motivo y espera la decisión.
 - Cada decisión adoptada va a `docs/registro_supuestos.md` con su ID, motivo, fecha y estado. No reutilices IDs.
 - Cada cifra que escribas en un documento debe salir de un fichero de `output/` que puedas citar. Si algo es una interpretación o una propuesta, dilo.
+- Antes de fiarte de una cifra, explica qué la limita y descarta con pruebas qué otra cosa podría estar midiendo.
+- Verifica contra el resultado real (ejecutar, leer el valor, comparar ficheros), no con indicios.
 - Al terminar una tarea, resume qué ficheros has cambiado y recuerda a la autora anotar las horas de la sesión en `docs/horas.md`.
 
 ## Documentación
@@ -48,11 +50,27 @@ La autora toma todas las decisiones de análisis y diseño. Tu papel es proponer
 
 ## Skills
 
+Análisis (nimrodfisher/data-analytics-skills):
+
 - `analysis-planning`: al empezar un sprint (plan en `docs/sprintN/`).
 - `analysis-assumptions-log`: durante el sprint, sobre el registro único `docs/registro_supuestos.md`.
 - `analysis-retrospective`: al cerrar un sprint.
 - `programmatic-eda`: análisis exploratorio (usada en el Sprint 1).
-- `time-series-analysis`: solo para series agregadas; su script no hace descomposición ni ARIMA aunque el `SKILL.md` lo diga.
+- `data-dictionary`: al crear o cambiar una tabla generada (p. ej. la tabla procesada de CU-01), para documentar sus columnas, su origen y su cálculo.
+- `analysis-qa`: antes de dar por buenas las cifras de un informe o un resumen de hallazgos.
+
+Código y diseño (mattpocock/skills):
+
+- `tdd`: al escribir código nuevo, con los tests primero (p. ej. los tests de no-fuga de la tabla de CU-01).
+- `codebase-design`: al diseñar la interfaz de un módulo (agentes, coordinador, preparación de datos).
+- `improve-codebase-architecture`: solo a petición de la autora; revisa la arquitectura del código y genera un informe HTML.
+- `grilling`: para poner a prueba un plan o una propuesta de decisión antes de que la autora la adopte.
+- `teach`: solo a petición de la autora, para aprender un concepto. Guarda su material (misión, lecciones, referencias y registros de aprendizaje) en `privado/aprendizaje/`, nunca en la raíz del repositorio.
+- `wait-what`: solo a petición de la autora, cuando una explicación no se ha entendido y hay que replantearla.
+
+Agente (nimrodfisher/data-analytics-skills):
+
+- `analysis-reviewer` (`.claude/agents/`): revisión independiente al cerrar cada sprint, antes de la retrospectiva. Recalcula las cifras clave y emite un veredicto.
 
 ## Entorno
 

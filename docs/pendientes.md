@@ -47,13 +47,13 @@
 - [ ] P3 con todo el conjunto por bloques de tienda: en el Sprint 1 se hizo solo con la muestra de 3.059 series.
 - [ ] **Sensibilidad del precio (opcional, N11):** comparar en validación el agente de precios con el precio de la semana actual frente al de la semana anterior.
 - [ ] Estacionalidad y clasificación: comprobar si los productos de temporada salen como intermitentes solo por sus meses sin ventas. Opciones: ADI en la ventana activa o indicador de concentración estacional, con un punto de comparación aleatorio (reordenar los días) para separar estacionalidad de ruido. Indicio débil del Sprint 1: solo el 3,85 % de las series con al menos dos años completos concentra más del 50 % de sus ventas en tres meses (`comprobaciones/concentracion_estacional_departamento.csv`).
-- [ ] Media móvil centrada 2×12 (E4) a nivel de departamento.
+- [ ] Media móvil centrada 2×12 (E4) a nivel de departamento. La skill `time-series-analysis` se retiró de `.claude/skills/`; si hace falta para series agregadas, se puede reinstalar desde `nimrodfisher/data-analytics-skills` (carpeta `03-data-analysis-investigation/time-series-analysis`).
 - [ ] Ventas muy asimétricas (asimetría 13,44 global; 60,6 % de las series con |asimetría| > 2): valorar la pérdida y la métrica del modelo.
 - [ ] Tratamiento de las 10 series sin historial en train (Problema 2 del resumen).
 - [ ] Fin de semana: decidir si va como variable de estacionalidad semanal o como evento.
 - [ ] Planificar con `analysis-planning`.
 - [ ] Capítulo de LaTeX por sprint (preguntar por la plantilla oficial).
-- [x] ~~Citar `nimrodfisher/data-analytics-skills` (MIT). Sustituir las referencias informales como fuente en el registro.~~ **Resuelto:** cada supuesto del registro cita su motivo, requisito o decisión de diseño (2026-12-13); las skills se citan en `README.md` (2026-12-14).
+- [ ] Citar en la memoria las fuentes de terceros, todas con licencia MIT: `nimrodfisher/data-analytics-skills` (skills de análisis y agente `analysis-reviewer`), `mattpocock/skills` (skills de código, diseño y aprendizaje) y `cursor/plugins` (pstack: principios de verificación recogidos en `CLAUDE.md`). ~~Sustituir las referencias informales como fuente en el registro.~~ **Hecho (2026-12-13):** cada supuesto cita su motivo (requisito o decisión de diseño). Las skills se citan ya en `README.md` (2026-12-14).
 - [ ] **Probar el bucle Ralph (técnica de Geoffrey Huntley; plugin oficial Ralph Loop de Claude Code), recomendado por el tutor como uso avanzado de IA.** Pendiente de confirmar con el tutor que se refería a esto. Plan: (1) instalar el plugin y probarlo con una tarea trivial en una rama desechable, comprobando que funciona en Windows; (2) usarlo en una tarea de código del Sprint 2 cuyo éxito definan tests escritos o aprobados por la autora (p. ej. la tabla de CU-01 con los tests de no-fuga), con `--max-iterations` bajo y en su propia rama; (3) documentar en la memoria cómo se usó, cuántas iteraciones hizo y qué hubo que corregir. No se usa para decisiones de análisis.
 
 ## 4. Backlog del sprint de diseño de la arquitectura de los agentes
