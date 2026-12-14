@@ -25,9 +25,10 @@ La autora toma todas las decisiones de análisis y diseño. Tu papel es proponer
 
 - División temporal: entrenamiento hasta `fin_train`, validación hasta `fin_validacion` y test hasta `fin_test`, siempre leídas de `config.toml`.
 - Las **ventas** de validación y test no se usan para analizar ni para entrenar los agentes. El coordinador se entrena con predicciones sobre validación.
+- Las ventas de validación sí pueden usarse como **entrada** al predecir: cada ventana de validación (orígenes en fin_train, fin_train + 28 y fin_train + 56) y el test (origen en fin_validacion) usan las ventas anteriores a su origen (registro, N13). El baseline predice el test con esa misma información (N14).
 - El **test** se usa una sola vez, en la evaluación final. Nunca para ajustar nada.
 - El calendario (eventos y SNAP) y los precios se conocen de antemano y pueden usarse para cualquier día (N11). Solo las ventas quedan limitadas a cada conjunto.
-- Las variables de cada día solo miran hacia atrás en las ventas (sin medias centradas ni datos posteriores).
+- Las variables de ventas se calculan en el origen de cada predicción, solo con ventas ≤ origen; el horizonte es de 1 a 28 días (registro, C11). Nada de medias centradas ni datos posteriores. Las marcas de calidad (C7, C8) solo sirven para filtrar, nunca como variable de entrada, porque dependen de las ventas del propio día o de días posteriores.
 
 ## Forma de trabajar
 

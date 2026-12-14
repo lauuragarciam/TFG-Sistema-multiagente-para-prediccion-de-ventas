@@ -2,11 +2,11 @@
 
 ## Fuga de información
 - Sellar datos, modelos y predicciones con la configuración de la división temporal y comprobar que coincide al predecir y evaluar (RNF-12, RNF-06).
-- Las predicciones de los agentes sobre validación deben generarse sin ver las ventas del propio periodo de validación, para reproducir la situación de test. 
+- Las predicciones de los agentes sobre validación se generan desde el origen de cada ventana (fin_train, fin_train + 28 y fin_train + 56) sin ver las ventas posteriores a ese origen, para reproducir la situación de test (origen en fin_validacion). Las ventas de validación anteriores al origen pueden usarse como entrada, pero nunca para entrenar los agentes ni para analizar (registro, N13).
 - El conjunto de test se usa una sola vez (RNF-01). Durante el desarrollo, iterar con validación y no mirar test.
 
 ## Diseño de agentes y coordinador
-- El contexto del coordinador se apoya en variables generales (existencia y tipo de evento, día de la semana, SNAP, variación de precio, tipo de demanda) y no en el nombre concreto del evento. Decisión abierta para el Sprint 2: el tipo National mezcla festivos con efectos opuestos (ver «Contexto de eventos del coordinador» en [pendientes.md](pendientes.md)).
+- El contexto del coordinador se apoya en variables generales (existencia de evento y efecto histórico de cada evento, día de la semana, SNAP, variación de precio, tipo de demanda). El tipo de evento se usa solo para informar, porque National y Cultural mezclan eventos de signo opuesto (registro, C10).
 - Entrenar un agente suelto deja al coordinador desfasado, porque sus pesos se aprendieron con la versión anterior de ese agente.
 - Un sistema entrenado con agentes incompletos sirve para probar, no para evaluar.
 
@@ -17,7 +17,7 @@
 
 ## Evaluación
 - Test de 28 días en un único periodo (abril-mayo de 2016) con solo 4 días de evento: las conclusiones por contexto, y sobre el agente de eventos, tienen baja confianza estadística.
-- Imparcialidad de la comparación: decidir y documentar si el baseline usa o no el conjunto de validación.
+- Imparcialidad de la comparación: el baseline predice el test con la misma información que el sistema multiagente, desde el mismo origen y con las ventas de validación como entrada (registro, N14). Falta decidir y documentar si se entrena también con validación.
 - WRMSSE: la historia se cuenta desde el primer precio. El WRMSSE por segmento es una adaptación y no equivale al global.
 - RMSE y MAE están dominados por las series de más volumen. Con demanda intermitente, predecir 0 minimiza el MAE.
 - Stock de seguridad (CU-13): se calcula con el RMSE de cada serie en test, no con validación, para que ambos modelos se comparen con los mismos datos. Es retrospectivo, se ejecuta tras la evaluación final, y supone errores normales e independientes, lo que no se cumple con demanda intermitente.
