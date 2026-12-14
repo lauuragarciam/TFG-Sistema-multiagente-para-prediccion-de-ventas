@@ -1,6 +1,6 @@
 # Pendientes y preguntas abiertas tras el Sprint 1
 
-**Fecha:** 2026-11-20 · **Última actualización:** 2026-12-12
+**Fecha:** 2026-11-20 · **Última actualización:** 2026-12-14
 **Qué es:** lista de trabajo para no perder nada entre el cierre del Sprint 1 y el arranque del Sprint 2. No sustituye al plan ni al registro de supuestos: cuando un punto se resuelva, se tacha aquí y, si procede, se anota en el registro.
 
 ---
@@ -54,3 +54,8 @@
 - [ ] Planificar con `analysis-planning`.
 - [ ] Capítulo de LaTeX por sprint (preguntar por la plantilla oficial).
 - [ ] Citar `nimrodfisher/data-analytics-skills` (MIT). ~~Sustituir las referencias informales como fuente en el registro.~~ **Hecho (2026-12-13):** cada supuesto cita su motivo (requisito o decisión de diseño).
+- [ ] **Probar el bucle Ralph (técnica de Geoffrey Huntley; plugin oficial Ralph Loop de Claude Code), recomendado por el tutor como uso avanzado de IA.** Pendiente de confirmar con el tutor que se refería a esto. Plan: (1) instalar el plugin y probarlo con una tarea trivial en una rama desechable, comprobando que funciona en Windows; (2) usarlo en una tarea de código del Sprint 2 cuyo éxito definan tests escritos o aprobados por la autora (p. ej. la tabla de CU-01 con los tests de no-fuga), con `--max-iterations` bajo y en su propia rama; (3) documentar en la memoria cómo se usó, cuántas iteraciones hizo y qué hubo que corregir. No se usa para decisiones de análisis.
+
+## 4. Backlog del sprint de diseño de la arquitectura de los agentes
+
+- [ ] **Diagramas de arquitectura con el modelo C4 (Simon Brown), recomendado por el tutor.** Niveles: contexto (analista, sistema, dataset M5), contenedores (aplicación Python, datos, modelos guardados, salidas) y componentes de la aplicación (preparación de datos, cuatro agentes, coordinador, baseline, evaluación, consultas). El nivel de código no se dibuja. Herramienta: C4-PlantUML, en `docs/Diagramas/`, junto al diagrama de casos de uso. Irán al capítulo de diseño de la memoria. El diagrama de contexto puede hacerse antes, porque no depende del diseño de los agentes.

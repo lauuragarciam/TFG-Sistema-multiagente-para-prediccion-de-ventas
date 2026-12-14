@@ -57,3 +57,14 @@ La autora toma todas las decisiones de análisis y diseño. Tu papel es proponer
 ## Entorno
 
 Windows, PowerShell, Python 3.13, 8 GB de RAM. El pico de memoria no debe superar 5 GB (RNF-07): procesa por bloques de tienda.
+
+## Git
+
+- Una rama por sprint (`sprint2`, `sprint3`...), creada desde `main`. Se fusiona en
+  `main` con `--no-ff` al cerrar el sprint, y el cierre se marca con una etiqueta
+  (`sprint2`...). Los retoques entre sprints pueden ir directamente a `main`.
+- Los commits los hace la autora. Sin líneas de coautoría ni «Generated with
+  Claude Code».
+- Antes de un commit, revisa `git status`: no deben entrar `data/`, `output/`, CSV,
+  parquet ni nada de `privado/`. Avisa de los ficheros nuevos sin seguimiento.
+- Nada que reescriba el historial (`--amend`, `push --force`, `rebase`).
