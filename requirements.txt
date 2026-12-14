@@ -1,0 +1,6 @@
+# Python 3.13. Versiones instaladas en el equipo de desarrollo.
+matplotlib==3.9.2
+numpy==2.1.1
+pandas==2.2.2
+# Motor de lectura y escritura de parquet que usa pandas (no se importa directamente).
+pyarrow==24.0.0

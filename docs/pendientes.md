@@ -53,7 +53,7 @@
 - [ ] Fin de semana: decidir si va como variable de estacionalidad semanal o como evento.
 - [ ] Planificar con `analysis-planning`.
 - [ ] Capítulo de LaTeX por sprint (preguntar por la plantilla oficial).
-- [ ] Citar `nimrodfisher/data-analytics-skills` (MIT). ~~Sustituir las referencias informales como fuente en el registro.~~ **Hecho (2026-12-13):** cada supuesto cita su motivo (requisito o decisión de diseño).
+- [x] ~~Citar `nimrodfisher/data-analytics-skills` (MIT). Sustituir las referencias informales como fuente en el registro.~~ **Resuelto:** cada supuesto del registro cita su motivo, requisito o decisión de diseño (2026-12-13); las skills se citan en `README.md` (2026-12-14).
 - [ ] **Probar el bucle Ralph (técnica de Geoffrey Huntley; plugin oficial Ralph Loop de Claude Code), recomendado por el tutor como uso avanzado de IA.** Pendiente de confirmar con el tutor que se refería a esto. Plan: (1) instalar el plugin y probarlo con una tarea trivial en una rama desechable, comprobando que funciona en Windows; (2) usarlo en una tarea de código del Sprint 2 cuyo éxito definan tests escritos o aprobados por la autora (p. ej. la tabla de CU-01 con los tests de no-fuga), con `--max-iterations` bajo y en su propia rama; (3) documentar en la memoria cómo se usó, cuántas iteraciones hizo y qué hubo que corregir. No se usa para decisiones de análisis.
 
 ## 4. Backlog del sprint de diseño de la arquitectura de los agentes
